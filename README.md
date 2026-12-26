@@ -5,6 +5,7 @@ Gemeinsames Repository für eigene Web-Apps ohne Werbung und Tracking. Jede App 
 | App | Ordner | Adresse |
 |---|---|---|
 | Die Taler-Treppe (Familienquiz) | `taler-treppe` | https://kizentrale1984-boop.github.io/meine-apps/taler-treppe/ |
+| Stubenkampf (Kampfspiel) | `stubenkampf` | https://kizentrale1984-boop.github.io/meine-apps/stubenkampf/ |
 
 ## Regeln
 - Das Repository ist öffentlich: keine persönlichen Daten, Dokumente, Passwörter, API-Schlüssel oder Tokens.
