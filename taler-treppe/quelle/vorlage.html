@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0320">
+<meta name="description" content="Familienquiz mit 300 Fragen, 3D-Bühne und Showmasterin Gloria. Allein, im Team oder jeder gegen jeden. Ohne Werbung, ohne Tracking.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Die Taler-Treppe</title>
+<style>
+/*STIL*/
+</style>
+</head>
+<body data-buehne="theater">
+<div id="laden">Vorhang auf …</div>
+
+<section id="start" class="seite" hidden>
+  <div class="startbild" id="startbild"><img alt="" id="startA"><img alt="" class="zu" id="startZu"></div>
+  <div class="startquer" id="startquer"><img alt="" data-bild="gloria_jubel"></div>
+  <i class="strahl"></i><i class="strahl"></i><i class="strahl"></i>
+  <canvas class="luft" id="luftStart"></canvas>
+  <h1><img class="logo" data-bild="logo" alt="Taler-Treppe"></h1>
+  <nav class="menue" aria-label="Hauptmenü">
+    <button class="gold" id="btnFortsetzen" hidden></button>
+    <button class="gross" id="btnTeam"><span class="bild"><img alt="" data-bild="gloria_frech" class="g"></span><span><b>Alle gegen Gloria</b>Allein oder als Team</span></button>
+    <button class="gross pink" id="btnDuell"><span class="bild"><img alt="" data-bild="fuchs" style="left:-5%"><img alt="" data-bild="frosch" style="left:23%"><img alt="" data-bild="hase" style="left:53%"></span><span><b>Jeder gegen jeden</b>2 bis 6 Spieler reihum</span></button>
+    <div class="reihe">
+      <button class="klein" id="btnSchatz"><img alt="" data-bild="muenze1"><span><b id="schatzKlein">0</b>Schatzkammer</span></button>
+      <button class="klein" id="btnOptionen"><img alt="" data-bild="uhr"><span>Einstellungen</span></button>
+    </div>
+    <div class="fussnote"><button id="btnRegeln">So wird gespielt</button><button id="btnInstall" hidden>Als App installieren</button></div>
+  </nav>
+</section>
+
+<section id="wahl" class="seite unterseite" hidden><div class="inhalt">
+  <div class="oben"><button class="rund" data-heim aria-label="Zurück"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4L6 10l6.5 6"/></svg></button><h2>Wer spielt mit?</h2></div>
+  <ul class="spieler" id="spielerliste"></ul>
+  <button class="dazu" id="btnDazu">Spieler hinzufügen</button>
+  <h3>Wie lange soll es gehen?</h3>
+  <div class="laenge" id="laenge"></div>
+  <button class="gold pink" id="btnLos">Los geht’s</button>
+</div></section>
+
+<section id="spiel" class="seite" hidden>
+  <div class="fenster" id="fenster">
+    <div class="welt" id="welt"><canvas id="bild"></canvas><svg id="ziel" class="ziel" aria-hidden="true"></svg><div id="figuren"></div></div>
+    <canvas class="luft" id="luftSpiel"></canvas>
+    <div class="dunkel"></div><div class="blitz" id="blitz"></div>
+    <div class="gloria" id="gloria"><div><img alt="" id="gBasis"><img alt="" class="teil" id="gZu"><img alt="" class="teil" id="gAuf"></div></div>
+    <div class="blase weg" id="blase" aria-live="polite"></div>
+    <div class="runde" id="runde"></div>
+    <div class="kopf"><button class="rund" id="btnMenue" aria-label="Menü"><svg width="20" height="20" viewBox="0 0 20 20" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+      <div class="betrag" id="betrag"></div><button class="rund" id="btnTon"></button></div>
+    <div class="hat" id="hat"></div>
+  </div>
+  <div class="brett" id="brett">
+    <div id="fragefeld">
+      <section class="karte" id="karte"><div class="zeile"><span class="thema" id="thema"></span><span class="zeit" id="zeit" role="timer"></span></div><div class="raetsel" id="raetsel" hidden></div><h2 class="frage" id="frage" tabindex="-1"></h2></section>
+      <div class="antworten" id="antworten"></div>
+      <div class="dock" id="dock">
+        <button class="joker" id="jHalf" aria-label="50:50-Joker"><img alt="" data-bild="halb"></button>
+        <button class="joker" id="jCrowd" aria-label="Publikumsjoker"><img alt="" data-bild="publikum"></button>
+        <button class="joker" id="jPhone" aria-label="Telefonjoker"><img alt="" data-bild="telefon"></button>
+        <button class="joker" id="jTausch" aria-label="Frage tauschen" hidden><img alt="" data-bild="tausch"></button>
+        <button class="gold" id="btnLock"></button>
+      </div>
+      <div class="fazit" id="fazit" hidden><div id="fazitText" aria-live="polite"></div><button class="gold" id="btnWeiter"></button></div>
+    </div>
+    <div id="endefeld" hidden>
+      <div class="ergebnis" id="ergebnis"></div>
+      <div class="unten"><button class="gold" id="btnNochmal"></button><button class="leise" data-heim>Zur Startseite</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="schatz" class="seite unterseite" hidden><div class="inhalt">
+  <div class="oben"><button class="rund" data-heim aria-label="Zurück"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4L6 10l6.5 6"/></svg></button><h2>Schatzkammer</h2></div>
+  <div class="truhe"><img alt="" id="truhe"><b class="goldschrift" id="schatzSumme"></b><span id="schatzRang"></span></div>
+  <div class="balken" id="schatzBalken"><i></i></div><p class="hinweis" id="schatzHinweis"></p>
+  <h3>Eure Bühnen</h3><div class="buehnen" id="buehnen"></div>
+  <p class="hinweis" id="rekord" style="margin-top:16px"></p>
+</div></section>
+
+<dialog id="dlgMenue" aria-labelledby="t1"><h2 id="t1">Pause</h2><div class="liste">
+  <button class="gold" data-zu>Weiterspielen</button>
+  <button class="wahlknopf" id="mStufen">Alle Stufen ansehen</button>
+  <button class="wahlknopf" id="mOptionen">Einstellungen</button>
+  <button class="wahlknopf" id="mSpaeter">Später weiterspielen</button>
+  <button class="wahlknopf" id="mAufhoeren"></button></div></dialog>
+<dialog id="dlgStufen" aria-labelledby="t2"><h2 id="t2">Alle Stufen</h2><ol class="stufen" id="stufenliste"></ol><button class="gold" data-zu>Zurück</button></dialog>
+<dialog id="dlgOptionen" aria-labelledby="t3"><h2 id="t3">Einstellungen</h2><div id="optionen"></div><p class="hinweis" style="margin:14px 0 12px">Version 2.0</p><button class="gold" data-zu>Fertig</button></dialog>
+<dialog id="dlgRegeln" aria-labelledby="t4"><h2 id="t4">So wird gespielt</h2><ul class="regeln">
+  <li><b>Alle gegen Gloria:</b> 15 Fragen bis zur Million. Nach einem Fehler ist die Runde vorbei, eure letzte sichere Stufe behaltet ihr.</li>
+  <li><b>Jeder gegen jeden:</b> Ihr seid reihum dran. Richtig heißt eine Stufe hoch, falsch eine Stufe runter. In der letzten Runde geht es doppelt hoch.</li>
+  <li><b>Sichere Stufen:</b> Unter Stufe 5 und Stufe 10 fallt ihr nicht mehr, wenn ihr einmal oben wart.</li>
+  <li><b>Überraschung:</b> Wer Stufe 5 oder 10 erreicht, wählt eine von drei Karten.</li>
+  <li><b>Joker:</b> 50:50, Publikum und Telefon. Publikum und Telefon können sich irren.</li>
+  <li><b>Aufhören:</b> Gegen Gloria dürft ihr jederzeit mit eurem Gewinn gehen. Das steht im Menü oben links.</li>
+  <li><b>Schatzkammer:</b> Alle gewonnenen Taler landen dort und schalten neue Bühnen frei.</li>
+</ul><button class="gold" data-zu>Verstanden</button></dialog>
+<dialog id="dlgAuf" aria-labelledby="t5"><h2 id="t5"></h2><p id="aufText"></p><button class="gold" data-zu>Weiterspielen</button><button class="leise" id="btnAufJa">Aufhören</button></dialog>
+<dialog id="dlgNeu" aria-labelledby="t6"><h2 id="t6">Neues Spiel starten?</h2><p>Euer angefangenes Spiel ist dann weg.</p><button class="gold" id="btnNeuJa">Neu starten</button><button class="leise" data-zu>Abbrechen</button></dialog>
+<dialog id="dlgPublikum" aria-labelledby="t7"><h2 id="t7">Das Publikum hat abgestimmt</h2><div class="saeulen" id="saeulen"></div><button class="gold" data-zu>Zurück zur Frage</button></dialog>
+<dialog id="dlgTelefon" aria-labelledby="t8"><h2 id="t8"></h2><div class="liste" id="telefonText"></div><button class="gold" id="btnAuflegen" data-zu style="margin-top:14px">Auflegen</button><button class="leise" id="btnNichtAnrufen" data-zu>Doch nicht anrufen</button></dialog>
+<dialog id="dlgKarten" aria-labelledby="t9"><h2 id="t9" class="goldschrift" tabindex="-1"></h2><p id="kartenText"></p><div class="faecher" id="faecher"></div></dialog>
+<dialog id="dlgWahl" aria-labelledby="t10"><h2 id="t10"></h2><div class="liste" id="wahlListe"></div></dialog>
+<canvas id="funken" aria-hidden="true"></canvas>
+<script>
+"use strict";
+/*DATEN*/
+/*FRAGEN*/
+/*RAETSEL*/
+/*SPRUECHE*/
+/*KERN*/
+/*TON*/
+/*BUEHNE*/
+/*SPIEL*/
+</script>
+</body>
+</html>
