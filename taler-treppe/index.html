@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140A2C">
+<meta name="description" content="Familienquiz mit 15 Stufen, drei Jokern und Musik. Ohne Werbung, ohne Tracking.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Die Taler-Treppe</title>
+<style>
+:root{
+  --night:#140A2C; --panel:#291650; --panel2:#38206B; --line:#7557B8; --lilac:#CDB9FF; --white:#FBF8FF;
+  --bulb:#FFEFC4; --pink:#FF5C9E; --good:#118A4E; --bad:#C2243F; --beam:#8E63FF;
+  --text:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --num:Bahnschrift,"Avenir Next Condensed","Roboto Condensed","sans-serif-condensed","Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--night)}
+body{margin:0;color:var(--white);font:17px/1.45 var(--text);min-height:100vh;min-height:100dvh}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--bulb);outline-offset:3px}
+h1,h2,p{margin:0}
+
+/* Bühne mit Scheinwerfern */
+.stage{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(90% 46% at 50% 108%,#5A2C9C 0,#2B1457 45%,transparent 75%),linear-gradient(#0D0620,var(--night) 50%,#1E0E42)}
+.beam{position:absolute;top:-6vh;width:160vmax;height:125vh;margin-left:-80vmax;transform-origin:50% 0;opacity:.5;
+  background:conic-gradient(from 169deg at 50% 0,transparent 0,var(--beam) 11deg,transparent 22deg,transparent);
+  -webkit-mask-image:linear-gradient(#000,transparent 88%);mask-image:linear-gradient(#000,transparent 88%);animation:sweep 13s ease-in-out infinite alternate}
+.beam:nth-child(1){left:8%}
+.beam:nth-child(2){left:50%;--beam:#D05CFF;opacity:.32;animation-duration:19s;animation-delay:-7s}
+.beam:nth-child(3){left:92%;animation-duration:16s;animation-delay:-11s}
+@keyframes sweep{from{transform:rotate(-19deg)}to{transform:rotate(19deg)}}
+.stage::after{content:"";position:absolute;inset:0;background:transparent;transition:background .5s}
+[data-mood=wait] .stage::after{background:rgba(8,3,20,.62)}
+[data-mood=ok] .stage::after{background:rgba(16,150,86,.3)}
+[data-mood=no] .stage::after{background:rgba(190,24,60,.28)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:10px 16px 0;overflow-x:clip}
+
+/* Glühbirnen: beim Spielen erlischt jede Sekunde eine */
+.bulbs{display:flex;justify-content:space-between;gap:2px}
+.bulbs i{flex:0 1 7px;aspect-ratio:1;border-radius:50%;background:var(--bulb);box-shadow:0 0 7px 1px rgba(255,214,130,.75)}
+.bulbs i.off{background:#4A3578;box-shadow:none}
+.bulbs.hot i:not(.off){background:var(--pink);box-shadow:0 0 8px 2px rgba(255,92,158,.8)}
+.bulbs.chase i{animation:chase .6s steps(1) infinite;background:var(--bulb);box-shadow:0 0 7px 1px rgba(255,214,130,.75)}
+.bulbs.chase i:nth-child(3n+1){animation-delay:-.4s}.bulbs.chase i:nth-child(3n+2){animation-delay:-.2s}
+@keyframes chase{0%{opacity:1}34%{opacity:.18}}
+
+/* Logo: Buchstaben als Treppe */
+.logo{font-family:var(--num);font-stretch:condensed;font-weight:700;line-height:1;color:var(--white);padding:58px 0 14px;margin:0;font-size:clamp(42px,13.2vw,84px);text-align:center;white-space:nowrap}
+.logo span{display:inline-block;transform:translateY(calc(var(--i)*-.09em));text-shadow:0 0 22px rgba(190,140,255,.75)}
+.screen{max-width:540px;margin:0 auto;padding-bottom:32px}
+.screen p{max-width:54ch}
+#start .lead{margin:18px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 22px}
+.switch{min-height:52px;border:2px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 12px;text-align:left;font-weight:600;line-height:1.2}
+.switch b{display:block;font-weight:400;font-size:15px;color:var(--lilac)}
+.switch[aria-pressed=true]{border-color:var(--bulb)}
+.switch[aria-pressed=true] b{color:var(--bulb)}
+.rules{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.rules li{padding:10px 0;border-bottom:1px solid #4A3578}
+.primary{display:block;width:100%;min-height:54px;padding:10px 20px;border:0;border-radius:8px;background:var(--bulb);color:#24104A;font-weight:700;font-size:18px}
+.primary:hover{background:#fff}
+.primary:disabled{background:#43306F;color:#CFC2EE;cursor:default}
+.best{margin-top:16px;color:var(--lilac)}
+
+/* Spiel */
+.bar{display:flex;gap:18px;align-items:center;min-height:44px}
+.link{background:none;border:0;padding:10px 0;min-height:44px;font-weight:600;font-size:15px;color:var(--lilac);text-decoration:underline;text-underline-offset:4px}
+.link:hover{color:#fff}
+.bar .link:first-child{margin-right:auto}
+
+.stairs{position:relative;height:104px;display:flex;align-items:flex-end;gap:2px}
+.stairs i{flex:1;position:relative;height:calc(6px + 86px*var(--h));background:linear-gradient(#43297C,#2A1650);border-top:3px solid #6D50AE}
+.stairs i.safe{border-top-color:var(--lilac)}
+.stairs i.done{background:linear-gradient(#B493FF,#5B36A8);border-top-color:#fff}
+.stairs i.now{background:linear-gradient(var(--pink),#7A2A78);border-top-color:#fff}
+.stairs i.now::after{content:"";position:absolute;left:50%;bottom:calc(100% + 5px);width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bulb);box-shadow:inset 0 0 0 2.5px #C79A3C,0 0 12px 3px rgba(255,220,140,.7);animation:hop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{from{transform:translate(-130%,14px)}50%{transform:translate(-50%,-14px)}}
+.stairs .txt{position:absolute;left:0;top:0;line-height:1.2;font-size:15px;color:var(--lilac);text-shadow:0 1px 5px var(--night)}
+.stairs .amt{display:block;font-family:var(--num);font-weight:700;font-size:31px;line-height:1.08;color:#fff;white-space:nowrap}
+
+.qbox{margin-top:12px;padding:11px 14px 14px;background:linear-gradient(var(--panel2),var(--panel));border:2px solid var(--line);border-radius:10px}
+.qhead{display:flex;justify-content:space-between;align-items:center;min-height:32px;margin-top:6px}
+.topic{font-size:15px;font-weight:600;color:var(--lilac)}
+.time{font-family:var(--num);font-weight:700;font-size:27px;line-height:1;color:var(--bulb);font-variant-numeric:tabular-nums}
+.time.hot{color:#FF9CC4}
+.question{font-size:clamp(20px,5.4vw,29px);line-height:1.25;font-weight:700;text-wrap:balance;outline:none}
+.answers{display:grid;gap:8px;margin-top:10px}
+.answer{display:flex;align-items:stretch;width:100%;min-height:52px;padding:0;overflow:hidden;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:10px;font-weight:600;line-height:1.22}
+.answer .l{flex:none;width:46px;display:grid;place-items:center;font-family:var(--num);font-weight:700;font-size:23px;background:#50319A}
+.answer .t{flex:1;align-self:center;padding:7px 12px}
+.answer .m{flex:none;align-self:center;padding-right:12px;font-size:14px;font-weight:700;color:var(--bulb);text-align:right}
+.answer:not(:disabled):hover{border-color:#fff}
+.answer:disabled{cursor:default;color:inherit}
+.answer[aria-pressed=true]{background:var(--bulb);border-color:#fff;color:#24104A;box-shadow:0 0 22px rgba(255,226,150,.5)}
+.answer[aria-pressed=true] .l{background:#24104A;color:var(--bulb)}
+.answer[aria-pressed=true] .m{color:#24104A}
+.answer.out{background:transparent;border-style:dashed;border-color:#4A3578}
+.answer.out>*{visibility:hidden}
+.answer.wait{animation:wait .42s ease-in-out infinite alternate}
+@keyframes wait{to{box-shadow:0 0 38px 8px rgba(255,226,150,.85);background:#fff}}
+.answer.right,.answer.wrong{color:#fff;border-color:#fff}
+.answer.right{background:var(--good);box-shadow:0 0 30px 3px rgba(40,220,130,.6)}
+.answer.wrong{background:var(--bad);box-shadow:none}
+.answer.right .l,.answer.wrong .l{background:rgba(0,0,0,.28);color:#fff}
+.answer.right .m,.answer.wrong .m{color:#fff}
+
+.dock{position:sticky;bottom:0;margin:12px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#1B0D3B;border-top:1px solid var(--line)}
+.jokers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:9px}
+.joker{min-height:46px;padding:4px;border:2px solid var(--lilac);border-radius:23px;background:var(--panel2);font-weight:700;font-size:16px}
+.joker:not(:disabled):hover{background:#50319A}
+.joker:disabled{border-color:#4A3578;background:none;color:#A08FCB;cursor:default}
+.joker.used{text-decoration:line-through}
+.dock.ok{background:#0C4A2F;border-color:#3BD98A}.dock.no{background:#5A1027;border-color:#FF7A92}
+.feedback strong{display:block;font-size:20px;line-height:1.25;margin-bottom:3px}
+.feedback p{margin-bottom:11px;font-size:16px;line-height:1.4}
+
+.steps{list-style:none;margin:0;padding:0;font-family:var(--num);font-size:19px}
+.steps li{display:flex;gap:12px;align-items:center;padding:4px 10px;border-radius:5px;line-height:1.3;color:#B9A6E6}
+.steps .n{width:24px;text-align:right}
+.steps .a{flex:1;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.steps .s{width:50px;font:600 14px var(--text)}
+.steps li.safe,.steps li.done{color:#fff}
+.steps li.now{background:var(--pink);color:#24104A}
+aside{display:none}
+
+dialog{border:2px solid var(--line);border-radius:14px;padding:20px;width:min(380px,calc(100vw - 32px));color:var(--white);background:#22114A}
+dialog::backdrop{background:rgba(10,4,26,.72)}
+dialog h2{font-size:22px;line-height:1.2;margin-bottom:10px}
+dialog p{margin-bottom:14px}
+dialog .second{width:100%;margin-top:4px}
+.chart{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;height:190px;margin:6px 0 16px;font-family:var(--num);font-weight:700;font-size:20px;text-align:center}
+.chart div{display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
+.chart i{display:block;height:calc(var(--v)*1.3px);min-height:2px;margin:4px 0;background:linear-gradient(var(--pink),#7A2A78);border-top:3px solid #fff;transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes grow{from{transform:scaleY(0)}}
+.person{display:block;width:100%;text-align:left;margin-bottom:9px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--panel2);font-weight:700;line-height:1.3}
+.person span{display:block;font-weight:400;font-size:15px;color:var(--lilac)}
+.person:hover{border-color:#fff}
+.say{padding:13px 15px;border-radius:12px 12px 12px 2px;background:var(--bulb);color:#24104A;font-weight:600}
+
+#end h2{font-size:clamp(30px,9vw,46px);line-height:1.08;font-weight:800;margin:24px 0 10px;text-wrap:balance;outline:none}
+#end .stairs{margin-top:34px;height:150px}
+#end .stairs i{height:calc(8px + 124px*var(--h))}
+#end .stairs .amt{font-size:34px}
+.coin{position:fixed;top:-30px;width:18px;height:18px;border-radius:50%;background:var(--bulb);box-shadow:inset 0 0 0 3px #C79A3C;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(calc(100vh + 60px)) rotateY(1400deg)}}
+
+@media(min-width:820px){
+  .wrap{padding:18px 28px 24px}
+  .logo{padding-top:92px}
+  .game{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:44px;align-items:start}
+  aside{display:block;margin-top:44px;padding:12px 10px;background:rgba(41,22,80,.85);border:2px solid var(--line);border-radius:10px}
+  .showsteps{display:none}
+  .stairs{height:128px}.stairs i{height:calc(8px + 104px*var(--h))}
+  .stairs .amt{font-size:46px}
+  .qbox{padding:14px 20px 20px}.bulbs i{flex-basis:10px}
+  .question{min-height:2.5em}
+  .answers{grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .answer{min-height:68px}
+  .dock{position:static;margin:16px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+}
+@media(max-height:690px) and (max-width:819px){
+  .stairs:not(#endStairs){height:80px}.stairs:not(#endStairs) i{height:calc(4px + 62px*var(--h))}
+  .stairs:not(#endStairs) .amt{font-size:26px}
+  .answer{min-height:45px}.answers{gap:6px}.qbox{margin-top:8px;padding:9px 12px 10px}.dock{padding-top:8px;margin-top:9px}
+  .joker{min-height:42px}.primary{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" aria-hidden="true"><div class="beam"></div><div class="beam"></div><div class="beam"></div></div>
+
+<main class="wrap">
+  <section id="start" class="screen">
+    <h1 class="logo" id="logo" aria-label="Taler-Treppe"></h1>
+    <div class="bulbs chase" id="startBulbs" aria-hidden="true"></div>
+    <p class="lead">15 Fragen bis zur Million: Allgemeinwissen, Börse und Geld, Tiere.</p>
+    <button class="primary" id="btnStart">Spiel starten</button>
+    <div class="opts">
+      <button class="switch" id="optSound">Musik und Töne<b></b></button>
+      <button class="switch" id="optTimer">Countdown<b></b></button>
+    </div>
+    <ul class="rules">
+      <li><b>Sichere Stufen:</b> Was ihr auf Stufe 5 und 10 erreicht habt, bleibt euch.</li>
+      <li><b>Drei Joker:</b> 50:50, Publikum und Telefon, jeder einmal pro Runde. Publikum und Telefon können sich irren.</li>
+      <li><b>Aufhören:</b> Geht vor dem Einloggen, und ihr behaltet euren Gewinn.</li>
+      <li><b>Countdown:</b> Läuft die Zeit ab, zählt die Frage als falsch.</li>
+    </ul>
+    <p class="best" id="best" hidden></p>
+    <button class="switch" id="btnInstall" style="width:100%;margin-top:18px" hidden>Als App installieren<b>Legt das Spiel auf den Startbildschirm</b></button>
+    <p class="best" style="font-size:15px">Version 1.0</p>
+  </section>
+
+  <section id="game" class="game" hidden>
+    <div>
+      <div class="bar">
+        <button class="link" id="btnSound"></button>
+        <button class="link showsteps" id="btnSteps">Alle Stufen</button>
+        <button class="link" id="btnQuit">Aufhören</button>
+      </div>
+      <div class="stairs" id="stairs"></div>
+      <div class="qbox">
+        <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+        <div class="qhead"><span class="topic" id="topic"></span><span class="time" id="time" role="timer"></span></div>
+        <h2 class="question" id="question" tabindex="-1"></h2>
+      </div>
+      <div class="answers" id="answers"></div>
+      <div class="dock" id="dock">
+        <div id="controls">
+          <div class="jokers">
+            <button class="joker" id="jHalf" aria-label="50:50-Joker">50:50</button>
+            <button class="joker" id="jCrowd" aria-label="Publikumsjoker">Publikum</button>
+            <button class="joker" id="jPhone" aria-label="Telefonjoker">Telefon</button>
+          </div>
+          <button class="primary" id="btnLock"></button>
+        </div>
+        <div class="feedback" aria-live="polite">
+          <div id="feedback"></div>
+          <button class="primary" id="btnNext" hidden></button>
+        </div>
+      </div>
+    </div>
+    <aside aria-label="Gewinnstufen"><ol class="steps" id="stepsSide"></ol></aside>
+  </section>
+
+  <section id="end" class="screen" hidden>
+    <div class="stairs" id="endStairs"></div>
+    <h2 id="endTitle" tabindex="-1"></h2>
+    <p id="endText"></p>
+    <p id="endBest" class="best"></p>
+    <button class="primary" id="btnAgain" style="margin-top:20px">Neue Runde starten</button>
+    <button class="link" id="btnHome">Zur Startseite</button>
+  </section>
+</main>
+
+<dialog id="dlgSteps" aria-labelledby="dsT">
+  <h2 id="dsT">Alle Stufen</h2>
+  <ol class="steps" id="stepsDlg"></ol>
+  <button class="primary" style="margin-top:12px" data-close>Weiterspielen</button>
+</dialog>
+<dialog id="dlgQuit" aria-labelledby="dqT">
+  <h2 id="dqT"></h2>
+  <p>Die Runde ist damit beendet.</p>
+  <button class="primary" data-close>Weiterspielen</button>
+  <button class="link second" id="btnQuitYes">Aufhören</button>
+</dialog>
+<dialog id="dlgCrowd" aria-labelledby="dcT">
+  <h2 id="dcT">Das Publikum hat abgestimmt</h2>
+  <div class="chart" id="chart"></div>
+  <button class="primary" data-close>Zurück zur Frage</button>
+</dialog>
+<dialog id="dlgPhone" aria-labelledby="dpT">
+  <h2 id="dpT"></h2>
+  <div id="phoneBody"></div>
+  <button class="primary" id="phoneDone" data-close>Auflegen</button>
+  <button class="link second" id="phoneCancel" data-close>Doch nicht anrufen</button>
+</dialog>
+
+<script>
+"use strict";
+/* ---------- Einstellungen: hier lässt sich leicht etwas ändern ---------- */
+const PRIZES = [100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
+const SAFE = [5,10];                       // sichere Stufen
+const SECONDS = 30;                        // Countdown pro Frage
+const TOPICS = ["Allgemeinwissen","Börse und Geld","Tiere und Tiermedizin"];
+// Telefonjoker: Jede erfundene Figur kennt sich in einem Thema besonders gut aus (0, 1 oder 2 aus TOPICS)
+const PEOPLE = [
+  {name:"Tante Hilde",about:"Löst jeden Tag das große Kreuzworträtsel",topic:0},
+  {name:"Herr Knickmann",about:"Hat 40 Jahre in der Bank gearbeitet",topic:1},
+  {name:"Dr. Pfötchen",about:"Leitet eine Tierarztpraxis",topic:2}
+];
+
+/* ---------- Fragen ----------
+   Pro Stufe drei Fragen in der Reihenfolge der TOPICS.
+   Aufbau: [Frage, [richtige Antwort, falsch, falsch, falsch], Erklärung]
+   Die RICHTIGE Antwort steht immer zuerst. Das Spiel mischt sie selbst. */
+const Q = [
+ [ // Stufe 1
+  ["Welche Farbe entsteht, wenn man im Malkasten Blau und Gelb mischt?",["Grün","Orange","Lila","Rosa"],"Blau und Gelb ergeben Grün. Orange entsteht aus Rot und Gelb."],
+  ["Welches Tier steht als Spardose in vielen Kinderzimmern?",["Schwein","Schaf","Huhn","Pferd"],"Das Schwein gilt seit Langem als Zeichen für Glück und Wohlstand."],
+  ["Wie heißt ein junger Hund?",["Welpe","Fohlen","Kalb","Küken"],"Fohlen sind junge Pferde, Kälber junge Rinder und Küken junge Vögel."]
+ ],[ // Stufe 2
+  ["In welcher Himmelsrichtung geht die Sonne auf?",["Osten","Westen","Süden","Norden"],"Die Erde dreht sich nach Osten, deshalb taucht die Sonne dort zuerst auf."],
+  ["Wie viele Cent sind ein Euro?",["100","10","50","1.000"],"Das Wort Cent kommt vom lateinischen „centum“, also hundert."],
+  ["Welches Insekt liefert uns den Honig fürs Frühstück?",["Biene","Marienkäfer","Ameise","Mücke"],"Honigbienen machen ihn aus Nektar und lagern ihn als Wintervorrat ein."]
+ ],[ // Stufe 3
+  ["Wie viele Bundesländer hat Deutschland?",["16","12","14","18"],"Seit der Wiedervereinigung 1990 sind es 16 Länder."],
+  ["Was zahlt man der Bank zusätzlich, wenn man sich Geld leiht?",["Zinsen","Trinkgeld","Pfand","Taschengeld"],"Zinsen sind der Preis dafür, dass man fremdes Geld benutzen darf."],
+  ["Wie viele Beine hat eine Spinne?",["8","6","10","12"],"Spinnen haben acht Beine. Insekten haben nur sechs, Spinnen sind also keine Insekten."]
+ ],[ // Stufe 4
+  ["Welcher Planet ist der größte in unserem Sonnensystem?",["Jupiter","Saturn","Erde","Mars"],"Sein Durchmesser ist rund elfmal so groß wie der unserer Erde."],
+  ["Was besitzt man, wenn man eine Aktie kauft?",["Einen kleinen Anteil an einer Firma","Einen Goldbarren in einem Tresor","Ein Sparbuch mit festen Zinsen","Eine Versicherung für das Auto"],"Aktionäre sind Miteigentümer. Läuft es für die Firma schlecht, verlieren sie aber auch mit."],
+  ["Welches ist das größte Tier, das heute auf der Erde lebt?",["Blauwal","Afrikanischer Elefant","Walhai","Giraffe"],"Blauwale werden bis zu etwa 30 Meter lang und weit über 100 Tonnen schwer."]
+ ],[ // Stufe 5
+  ["Wer malte die Mona Lisa?",["Leonardo da Vinci","Vincent van Gogh","Pablo Picasso","Albrecht Dürer"],"Leonardo begann das Bild um 1503. Heute hängt es im Louvre in Paris."],
+  ["Welches Tier steht an der Börse für steigende Kurse?",["Bulle","Bär","Adler","Wolf"],"Der Bulle stößt mit den Hörnern nach oben. Der Bär steht für fallende Kurse."],
+  ["Welches dieser Tiere hält einen echten Winterschlaf?",["Igel","Eichhörnchen","Reh","Fuchs"],"Der Igel senkt seine Körpertemperatur stark ab. Eichhörnchen halten nur Winterruhe."]
+ ],[ // Stufe 6
+  ["In welchem Jahr fiel die Berliner Mauer?",["1989","1985","1991","1979"],"Am 9. November 1989 öffneten sich die Grenzübergänge."],
+  ["Welcher Aktienindex enthält 40 große deutsche Unternehmen?",["DAX","Dow Jones","Nikkei","FTSE 100"],"Bis September 2021 waren es im DAX nur 30 Unternehmen."],
+  ["Wie nennt man einen kastrierten Hengst?",["Wallach","Ochse","Hammel","Eber"],"Ein Ochse ist ein kastriertes Rind, ein Hammel ein kastriertes Schaf."]
+ ],[ // Stufe 7
+  ["Wie heißt die Hauptstadt von Australien?",["Canberra","Sydney","Melbourne","Perth"],"Sydney und Melbourne stritten um den Titel, also baute man eine neue Stadt dazwischen."],
+  ["Wie heißt der Gewinnanteil, den eine Firma an ihre Aktionäre auszahlt?",["Dividende","Provision","Hypothek","Kaution"],"Eine Dividende ist freiwillig. Firmen können sie kürzen oder ganz streichen."],
+  ["Wie viele Zähne hat ein ausgewachsener Hund normalerweise?",["42","28","32","50"],"28 Zähne hat das Milchgebiss eines Welpen, 32 hat ein erwachsener Mensch."]
+ ],[ // Stufe 8
+  ["Welches chemische Element hat das Symbol Fe?",["Eisen","Fluor","Blei","Silber"],"Fe steht für „ferrum“, das lateinische Wort für Eisen."],
+  ["Was bedeutet Inflation?",["Das Geld verliert an Kaufkraft","Die Banken senken ihre Gebühren","Der Staat schafft Steuern ab","Die Löhne werden eingefroren"],"Die Preise steigen allgemein, und für denselben Betrag bekommt man weniger."],
+  ["Wie viele Herzen hat ein Oktopus?",["3","1","2","8"],"Zwei Herzen versorgen die Kiemen, das dritte den restlichen Körper."]
+ ],[ // Stufe 9
+  ["Welcher ist der längste Knochen im menschlichen Körper?",["Oberschenkelknochen","Schienbein","Oberarmknochen","Wadenbein"],"Er macht etwa ein Viertel der Körpergröße aus."],
+  ["Was macht ein typischer ETF?",["Er bildet einen Börsenindex nach","Er garantiert einen festen Gewinn","Er versichert Geld auf dem Girokonto","Er tauscht Euro in Goldmünzen um"],"So verteilt man sein Geld auf viele Firmen. Fallen die Kurse, fällt der ETF aber mit."],
+  ["Welches Vitamin müssen Meerschweinchen fressen, während Hunde es selbst herstellen?",["Vitamin C","Vitamin A","Vitamin D","Vitamin E"],"Fehlt es im Futter, bekommen Meerschweinchen Skorbut, genau wie wir Menschen."]
+ ],[ // Stufe 10
+  ["Welches Land in Afrika hat die meisten Einwohner?",["Nigeria","Ägypten","Äthiopien","Südafrika"],"In Nigeria leben über 200 Millionen Menschen."],
+  ["Seit welchem Jahr bezahlt man in Deutschland mit Euro-Bargeld?",["2002","1999","2000","2004"],"1999 startete der Euro zunächst nur auf Konten, Scheine und Münzen kamen 2002."],
+  ["Welche Körpertemperatur ist bei einem erwachsenen Hund in Ruhe normal?",["38 bis 39 °C","35 bis 36 °C","36 bis 37 °C","40 bis 41 °C"],"Hunde sind wärmer als wir. Was bei uns Fieber wäre, ist bei ihnen normal."]
+ ],[ // Stufe 11
+  ["Wer erhielt als erste Person zwei Nobelpreise?",["Marie Curie","Albert Einstein","Linus Pauling","Wilhelm Conrad Röntgen"],"Sie bekam 1903 den Preis für Physik und 1911 den für Chemie."],
+  ["Worauf setzt ein Leerverkäufer an der Börse?",["Auf fallende Kurse","Auf steigende Kurse","Auf hohe Dividenden","Auf niedrige Gebühren"],"Er verkauft geliehene Aktien und will sie billiger zurückkaufen. Steigt der Kurs, wird es sehr teuer."],
+  ["Welcher Magen ist bei einer ausgewachsenen Kuh der größte?",["Pansen","Netzmagen","Blättermagen","Labmagen"],"Der Pansen fasst weit über 100 Liter. Darin zerlegen Bakterien das Gras."]
+ ],[ // Stufe 12
+  ["Welcher See ist der tiefste der Erde?",["Baikalsee","Tanganjikasee","Oberer See","Victoriasee"],"Der Baikalsee in Sibirien ist rund 1.640 Meter tief."],
+  ["Wofür steht bei Aktien die Abkürzung KGV?",["Kurs-Gewinn-Verhältnis","Kapital-Geld-Vergleich","Kauf-Gebühren-Verzeichnis","Konzern-Gesamt-Vermögen"],"Man teilt den Kurs durch den Gewinn je Aktie und sieht, wie teuer sie bewertet ist."],
+  ["Welches Tier hinterlässt würfelförmigen Kot?",["Wombat","Koala","Dachs","Stachelschwein"],"Die Form entsteht durch unterschiedlich dehnbare Stellen in der Darmwand."]
+ ],[ // Stufe 13
+  ["Welches Land hat die meisten Zeitzonen, wenn man alle Außengebiete mitzählt?",["Frankreich","Russland","USA","China"],"Durch die Überseegebiete kommt Frankreich auf mindestens 12. Russland hat 11, China nur eine."],
+  ["In welcher Stadt wurde ab 1602 erstmals in großem Stil mit Aktien gehandelt?",["Amsterdam","London","Venedig","Frankfurt am Main"],"Gehandelt wurden Anteile der Niederländischen Ostindien-Kompanie."],
+  ["Wie lange ist eine Elefantenkuh ungefähr trächtig?",["22 Monate","9 Monate","14 Monate","30 Monate"],"Das ist die längste Tragzeit aller heute lebenden Säugetiere."]
+ ],[ // Stufe 14
+  ["Welches Metall hat den höchsten Schmelzpunkt?",["Wolfram","Titan","Platin","Osmium"],"Wolfram schmilzt erst bei rund 3.420 °C. Darum steckte es in Glühlampen."],
+  ["Was misst der US-Börsenindex VIX?",["Die erwarteten Kursschwankungen","Die Preise für Wohnhäuser","Die Leitzinsen der Zentralbanken","Die Gewinne der größten Banken"],"Er wird aus Optionspreisen berechnet und heißt deshalb auch „Angstbarometer“."],
+  ["Welche Farbe hat das sauerstoffreiche Blut des Pfeilschwanzkrebses?",["Blau","Rot","Grün","Gelb"],"Sein Blut transportiert Sauerstoff mit Kupfer statt mit Eisen."]
+ ],[ // Stufe 15
+  ["Welcher Buchstabe kommt in keinem Elementsymbol des Periodensystems vor?",["J","W","X","Y"],"W ist Wolfram, X steckt in Xe für Xenon, Y ist Yttrium. Außer dem J fehlt nur noch das Q."],
+  ["Welche Kennzahl zeigt, wie stark sich ein Optionspreis ändert, wenn die Aktie um 1 Euro steigt?",["Delta","Theta","Vega","Rho"],"Theta misst den Zeitverlust, Vega die Schwankungsbreite und Rho den Einfluss der Zinsen."],
+  ["Fast alle Säugetiere haben sieben Halswirbel. Welches dieser Tiere hat mehr?",["Dreifinger-Faultier","Giraffe","Blauwal","Fledermaus"],"Es hat meist neun und kann den Kopf dadurch besonders weit drehen."]
+ ]
+];
+
+/* ---------- Helfer ---------- */
+const $ = id => document.getElementById(id);
+const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g,".");
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+// Rekord, Einstellungen und Fragenfolge bleiben nur auf diesem Gerät. Klappt Speichern nicht, läuft das Spiel trotzdem.
+let mem = {best:0,round:0,plan:null,sound:true,timer:true};
+try{ const s=JSON.parse(localStorage.getItem("taler-treppe")); if(s&&typeof s==="object"){
+  if(Number.isFinite(s.best)) mem.best=s.best;
+  if(typeof s.sound==="boolean") mem.sound=s.sound;
+  if(typeof s.timer==="boolean") mem.timer=s.timer;
+  if(Array.isArray(s.plan)&&s.plan.length===15&&s.plan.every(x=>x===0||x===1||x===2)&&[0,1,2].includes(s.round)){mem.plan=s.plan;mem.round=s.round;}
+}}catch(e){}
+function save(){ try{localStorage.setItem("taler-treppe",JSON.stringify(mem));}catch(e){} }
+
+/* ---------- Musik ----------
+   Eigene Komposition. Alle Klänge rechnet der Browser selbst aus, es gibt keine Tondateien.
+   Drei Spannungsstufen (tier 0 bis 2): Fragen 1-5, 6-10 und 11-15. */
+function makeAudio(ctx){
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  const node=(type,props,to)=>{ const n=ctx[type](); for(const k in props){ if(n[k] instanceof AudioParam) n[k].value=props[k]; else n[k]=props[k]; } if(to) n.connect(to); return n; };
+  const comp=node("createDynamicsCompressor",{threshold:-16,ratio:5,attack:.005,release:.2},ctx.destination);
+  const master=node("createGain",{gain:.85},comp);
+  const music=node("createGain",{gain:0},master), fx=node("createGain",{gain:.9},master);
+  // Hall aus abklingendem Rauschen
+  const len=Math.floor(ctx.sampleRate*1.9), ir=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3); }
+  const hall=node("createConvolver",{buffer:ir}); const hallM=node("createGain",{gain:.5},music), hallF=node("createGain",{gain:.5},fx);
+  const hall2=node("createConvolver",{buffer:ir},hallF); hall.connect(hallM);
+  const noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); { const d=noise.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+
+  function env(t,peak,att,dur,to){ const g=node("createGain",{gain:0},to); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+att); g.gain.exponentialRampToValueAtTime(.0004,t+dur); return g; }
+  function osc(type,f,t,dur,to,det){ const o=node("createOscillator",{type},to); o.frequency.setValueAtTime(f,t); if(det) o.detune.value=det; o.start(t); o.stop(t+dur+.02); return o; }
+  function hiss(t,dur,to){ const s=node("createBufferSource",{buffer:noise,loop:true},to); s.start(t,Math.random()); s.stop(t+dur+.02); return s; }
+
+  function pad(t,dur,notes,vol,bright){
+    const f=node("createBiquadFilter",{type:"lowpass",Q:.8}); f.frequency.setValueAtTime(bright*.6,t); f.frequency.linearRampToValueAtTime(bright,t+dur*.6);
+    const g=node("createGain",{gain:0}); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+dur*.35); g.gain.setValueAtTime(vol,t+dur*.8); g.gain.linearRampToValueAtTime(0,t+dur*1.15);
+    f.connect(g); g.connect(music); g.connect(hall);
+    notes.forEach(m=>{ osc("sawtooth",hz(m),t,dur*1.15,f,-7); osc("sawtooth",hz(m),t,dur*1.15,f,7); });
+  }
+  function bass(t,m,dur,vol){ const f=node("createBiquadFilter",{type:"lowpass",frequency:760},env(t,vol,.012,dur,music)); osc("triangle",hz(m),t,dur,f); osc("sawtooth",hz(m),t,dur,node("createGain",{gain:.4},f)); }
+  function wood(t,m,vol,out,wet){ const g=env(t,vol,.004,.55,out); g.connect(wet); osc("sine",hz(m),t,.55,g); const h=env(t,vol*.35,.002,.09,out); osc("sine",hz(m)*3.98,t,.1,h); }
+  function tick(t,vol,out){ const f=node("createBiquadFilter",{type:"highpass",frequency:6500},env(t,vol,.001,.045,out)); hiss(t,.05,f); }
+  function drum(t,vol,out){ const o=osc("sine",120,t,.34,env(t,vol,.004,.32,out)); o.frequency.exponentialRampToValueAtTime(46,t+.11); }
+  function bell(t,m,vol,dur){ const g=env(t,vol,.004,dur,fx); g.connect(hall2); osc("sine",hz(m),t,dur,g); osc("triangle",hz(m)*2,t,dur,node("createGain",{gain:.25},g)); osc("sine",hz(m)*3.01,t,dur,node("createGain",{gain:.12},g)); }
+  function brass(t,notes,vol,dur,cut){ const g=env(t,vol,.03,dur,fx); g.connect(hall2); const f=node("createBiquadFilter",{type:"lowpass"},g); f.frequency.setValueAtTime(cut*.4,t); f.frequency.linearRampToValueAtTime(cut,t+.12); notes.forEach(m=>{osc("sawtooth",hz(m),t,dur,f,-6);osc("sawtooth",hz(m),t,dur,f,6);}); }
+
+  // Acht Takte in d-Moll: [Basston, Akkord]
+  const BARS=[[38,[53,57,64]],[41,[53,57,60]],[34,[53,58,62]],[43,[55,58,64]],[38,[53,57,62]],[39,[55,58,62]],[43,[55,58,62]],[33,[52,55,61]]];
+  const ARP=[0,2,1,3,2,4,1,3], BPM=[84,98,112], UP=[0,2,3];
+  const BASS=[[0,6,12],[0,3,6,9,12],[0,2,4,6,8,10,12,14]], WOOD=[[2,4,10,14],[0,2,6,8,10,14],[0,2,3,6,8,10,11,14]];
+  const stepLen=tier=>60/BPM[tier]/4;
+  function step(t,n,tier){
+    const s=n%16, bar=Math.floor(n/16)%8, sl=stepLen(tier), up=UP[tier], [root,ch]=BARS[bar];
+    if(s===0) pad(t,sl*16,ch.map(m=>m+up),[.065,.065,.065][tier],[700,1000,1500][tier]);
+    if(BASS[tier].includes(s)) bass(t,root+up+(tier===2&&s%8===6?12:0),sl*(tier===2?1.8:4),s===0?.36:.25);
+    if(WOOD[tier].includes(s)){ const k=ARP[(s/2+bar*3|0)%8], m=ch[k%3]+(k>2?12:0)+12+up; wood(t,m,.21+.02*tier,music,hall); }
+    if(tier>0&&s%4===(tier===1?0:2)) tick(t,.07,music);
+    if(tier===2&&(s===0||s===3)) drum(t,s?.3:.5,music);
+    if(tier===1&&s===0) drum(t,.32,music);
+  }
+  const sfx={
+    pick(t){ wood(t,76,.22,fx,hall2); },
+    lock(t,dur){ // Trommelwirbel und ansteigender Ton bis zur Auflösung
+      drum(t,.9,fx); brass(t,[38,45],.12,.9,600);
+      const g=node("createGain",{gain:0},fx); g.gain.setValueAtTime(.02,t); g.gain.linearRampToValueAtTime(.16,t+dur); g.gain.linearRampToValueAtTime(0,t+dur+.06); g.connect(hall2);
+      const o=osc("sawtooth",hz(38),t,dur+.05,node("createBiquadFilter",{type:"lowpass",frequency:520},g)); o.frequency.linearRampToValueAtTime(hz(43),t+dur);
+      for(let x=.25;x<dur;x+=.075) drum(t+x,.07+.2*x/dur,fx);
+    },
+    right(t){ [62,66,69,74].forEach((m,i)=>bell(t+i*.085,m+12,.2,1.1)); brass(t+.3,[50,57,62,66],.1,1.2,2200); },
+    safe(t){ [62,66,69,74,78,81].forEach((m,i)=>bell(t+i*.09,m+7,.2,1.6)); brass(t+.1,[45,52,57,61],.11,.6,2000); brass(t+.62,[50,57,62,66],.15,2,2800); drum(t+.62,.8,fx); },
+    wrong(t){ brass(t,[49,50,56],.15,.55,900); brass(t+.42,[43,44,50],.17,1.7,700); drum(t+.42,.9,fx); },
+    timeup(t){ [0,.2,.4].forEach(x=>brass(t+x,[57,58],.13,.16,1600)); sfx.wrong(t+.65); },
+    clock(t,urgent){ tick(t,.25,fx); wood(t,urgent?84:79,urgent?.2:.12,fx,hall2); },
+    half(t){ [81,74,69,62].forEach((m,i)=>wood(t+i*.07,m,.24,fx,hall2)); },
+    crowd(t){ const g=node("createGain",{gain:0},fx); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.12,t+.35); g.gain.linearRampToValueAtTime(0,t+1.3); hiss(t,1.35,node("createBiquadFilter",{type:"bandpass",frequency:900,Q:.7},g)); bell(t+.85,74,.18,1); },
+    ring(t){ [0,.09,.18,.27,.6,.69,.78,.87].forEach((x,i)=>bell(t+x,i%2?85:81,.12,.16)); },
+    quit(t){ [[50,57,65],[46,58,62],[50,57,66]].forEach((c,i)=>brass(t+i*.42,c,.12,i===2?2:.6,1700)); bell(t+.84,78,.16,2); },
+    million(t){ [[50,57,62,66],[55,59,62,67],[57,61,64,69],[50,57,62,66,74]].forEach((c,i)=>{ const x=t+[0,.45,.9,1.5][i]; brass(x,c,.17,i===3?3.4:.6,3200); drum(x,1,fx); });
+      for(let i=0;i<20;i++) bell(t+1.5+i*.12,[74,78,81,86,90][i%5],.11,1); }
+  };
+  return {ctx,master,music,step,stepLen,sfx};
+}
+const Snd={a:null,on:false,tier:0,n:0,next:0,
+  open(){ // Browser erlauben Ton erst nach einem Fingertipp
+    if(!mem.sound) return; try{ if(!this.a){ this.a=makeAudio(new (window.AudioContext||window.webkitAudioContext)()); setInterval(()=>this.pump(),60); } this.a.ctx.resume(); }catch(e){ this.a=null; } },
+  pump(){ const a=this.a; if(!a||!this.on||!mem.sound||a.ctx.state!=="running") return; const now=a.ctx.currentTime;
+    if(this.next<now) this.next=now+.05;
+    while(this.next<now+.24){ a.step(this.next,this.n++,this.tier); this.next+=a.stepLen(this.tier); } },
+  play(tier){ this.tier=tier; this.n=0; this.on=true; const a=this.a; if(!a) return; const t=a.ctx.currentTime; this.next=t+.12;
+    a.music.gain.cancelScheduledValues(t); a.music.gain.setTargetAtTime(.8,t,.12); },
+  stop(){ this.on=false; const a=this.a; if(!a) return; const t=a.ctx.currentTime; a.music.gain.cancelScheduledValues(t); a.music.gain.setTargetAtTime(0,t,.09); },
+  fx(name,x){ const a=this.a; if(a&&mem.sound&&a.ctx.state==="running") a.sfx[name](a.ctx.currentTime+.02,x); },
+  toggle(){ mem.sound=!mem.sound; save(); const was=this.a; this.open(); const a=this.a;
+    if(a){ a.master.gain.setTargetAtTime(mem.sound?.85:0,a.ctx.currentTime,.04); if(mem.sound&&this.on){ a.music.gain.setTargetAtTime(.8,a.ctx.currentTime,.1); if(!was) this.next=0; } }
+    labels(); }
+};
+document.addEventListener("visibilitychange",()=>{ const a=Snd.a; if(!a) return; if(document.hidden) a.ctx.suspend(); else if(mem.sound) a.ctx.resume(); });
+
+/* ---------- Anzeige ---------- */
+let g=null;
+const won = () => g.level>1?PRIZES[g.level-2]:0;
+const safeLevel = solved => SAFE.filter(s=>s<=solved).pop()||0;
+const mood = m => { document.body.dataset.mood=m||""; };
+function show(id){ ["start","game","end"].forEach(s=>$(s).hidden=s!==id); window.scrollTo(0,0); }
+function labels(){
+  $("btnSound").textContent=mem.sound?"Ton ausschalten":"Ton einschalten";
+  $("optSound").setAttribute("aria-pressed",mem.sound); $("optSound").lastChild.textContent=mem.sound?"An":"Aus";
+  $("optTimer").setAttribute("aria-pressed",mem.timer); $("optTimer").lastChild.textContent=mem.timer?`An, ${SECONDS} Sekunden`:"Aus, ohne Zeitdruck";
+}
+function stairs(el,done,now,top,amount,bottom){
+  el.innerHTML=PRIZES.map((_,i)=>`<i style="--h:${Math.pow(i/14,1.7).toFixed(3)}" class="${i<done?"done":""}${i+1===now?" now":""}${SAFE.includes(i+1)?" safe":""}"></i>`).join("")
+    +`<div class="txt">${top}<span class="amt">${fmt(amount)} Taler</span>${bottom}</div>`;
+}
+function steps(el){
+  el.innerHTML="";
+  for(let i=15;i>=1;i--){ const li=document.createElement("li"), safe=SAFE.includes(i);
+    li.className=(i<g.level?"done":i===g.level?"now":"")+(safe?" safe":"");
+    if(i===g.level) li.setAttribute("aria-current","step");
+    li.innerHTML=`<span class="n">${i}</span><span class="a">${fmt(PRIZES[i-1])}</span><span class="s">${safe?"sicher":""}</span>`;
+    el.append(li); }
+}
+
+/* ---------- Spiel ---------- */
+function newGame(){
+  Snd.open();
+  document.querySelectorAll(".coin").forEach(c=>c.remove());
+  // Drei Runden hintereinander ohne Wiederholung, jede Runde mit 5 Fragen je Thema
+  if(!mem.plan||mem.round>2){ mem.plan=shuffle([0,1,2,0,1,2,0,1,2,0,1,2,0,1,2]); mem.round=0; }
+  const r=mem.round;
+  g={level:1,half:true,crowd:true,phone:true,phase:"pick",sel:-1,topics:mem.plan.map(t=>(t+r)%3)};
+  mem.round=r+1; if(mem.round>2){ mem.plan=null; mem.round=0; }
+  save(); show("game"); render();
+}
+
+function render(){
+  const L=g.level, t=g.topics[L-1], [q,a,why]=Q[L-1][t], s=safeLevel(L-1);
+  g.phase="pick"; g.sel=-1; g.why=why; g.topic=t; g.left=SECONDS; g.shown=-1; g.opts=shuffle(a.map((text,i)=>({text,ok:i===0,out:false})));
+  mood();
+  stairs($("stairs"),L-1,L,`Stufe ${L} von 15`,PRIZES[L-1],s?`Sicher: ${fmt(PRIZES[s-1])}`:"");
+  $("btnQuit").hidden=L===1;
+  $("topic").textContent=TOPICS[t]; $("question").textContent=q;
+  $("bulbs").classList.remove("chase"); drawTime();
+  steps($("stepsSide"));
+  const box=$("answers"); box.innerHTML="";
+  g.opts.forEach((o,i)=>{ const b=document.createElement("button");
+    b.className="answer"; b.setAttribute("aria-pressed","false");
+    b.innerHTML='<span class="l"></span><span class="t"></span><span class="m"></span>';
+    b.children[0].textContent="ABCD"[i]; b.children[1].textContent=o.text;
+    b.onclick=()=>pick(i); o.el=b; box.append(b); });
+  $("dock").className="dock"; $("controls").hidden=false; $("feedback").innerHTML=""; $("btnNext").hidden=true;
+  jokers(); lockLabel();
+  window.scrollTo(0,0); $("question").focus({preventScroll:true});
+  Snd.play(L<6?0:L<11?1:2);
+}
+function jokers(){ [["jHalf","half"],["jCrowd","crowd"],["jPhone","phone"]].forEach(([id,k])=>{ $(id).disabled=!g[k]||g.phase!=="pick"; $(id).classList.toggle("used",!g[k]); }); }
+function lockLabel(){ const b=$("btnLock"); b.disabled=g.sel<0; b.textContent=g.sel<0?"Antwort wählen":`${"ABCD"[g.sel]} einloggen`; }
+
+/* Countdown: hält an, solange ein Fenster offen oder die Seite im Hintergrund ist */
+let last=performance.now();
+setInterval(()=>{ const now=performance.now(), dt=(now-last)/1000; last=now;
+  if(!g||g.phase!=="pick"||!mem.timer||document.hidden||document.querySelector("dialog[open]")) return;
+  g.left-=Math.min(dt,1); drawTime(); if(g.left<=0) timeUp();
+},100);
+function drawTime(){
+  const n=mem.timer?Math.max(0,Math.ceil(g.left)):SECONDS; if(n===g.shown) return; g.shown=n;
+  const hot=mem.timer&&n<=10;
+  [...$("bulbs").children].forEach((b,i)=>b.classList.toggle("off",i>=n));
+  $("bulbs").classList.toggle("hot",hot); $("time").classList.toggle("hot",hot); $("time").textContent=mem.timer?n:"";
+  if(hot&&n>0) Snd.fx("clock",n<=3);
+}
+
+function pick(i){
+  if(g.phase!=="pick"||g.opts[i].out) return;
+  g.sel=i; g.opts.forEach((o,k)=>o.el.setAttribute("aria-pressed",String(k===i))); lockLabel(); Snd.fx("pick");
+}
+
+/* ---------- Joker ---------- */
+function useHalf(){
+  if(g.phase!=="pick"||!g.half) return;
+  g.half=false; Snd.fx("half");
+  shuffle(g.opts.filter(o=>!o.ok)).slice(0,2).forEach(o=>{
+    o.out=true; o.el.disabled=true; o.el.classList.add("out"); o.el.setAttribute("aria-pressed","false"); o.el.setAttribute("aria-label","Gestrichen"); });
+  if(g.sel>=0&&g.opts[g.sel].out) g.sel=-1;
+  jokers(); lockLabel();
+}
+// Je höher die Stufe, desto öfter liegt das Publikum daneben
+function votes(L,opts){
+  const alive=opts.filter(o=>!o.out), wrong=shuffle(alive.filter(o=>!o.ok));
+  let k=clamp(.82-.03*L+(Math.random()-.5)*.26,.12,.92); if(wrong.length===1) k+=(1-k)*.3;
+  let w=wrong.map((_,i)=>(Math.random()+.25)*(i?1:1.8)); const sum=w.reduce((a,b)=>a+b,0);
+  const res=new Map(opts.map(o=>[o,0])); let used=0;
+  wrong.forEach((o,i)=>{ const v=Math.round(100*(1-k)*w[i]/sum); res.set(o,v); used+=v; });
+  res.set(opts.find(o=>o.ok),100-used); return opts.map(o=>res.get(o));
+}
+function useCrowd(){
+  if(g.phase!=="pick"||!g.crowd) return;
+  g.crowd=false; jokers(); Snd.fx("crowd");
+  const v=votes(g.level,g.opts);
+  $("chart").innerHTML=v.map((x,i)=>`<div>${g.opts[i].out?"":`${x} %<i style="--v:${x}"></i>`}<span>${"ABCD"[i]}</span></div>`).join("");
+  g.opts.forEach((o,i)=>{ if(!o.out) note(o,`${v[i]} %`); });
+  $("dlgCrowd").showModal();
+}
+function note(o,text){ const m=o.el.lastChild; m.innerHTML+=(m.innerHTML?"<br>":"")+text; }
+function openPhone(){
+  if(g.phase!=="pick"||!g.phone) return;
+  $("dpT").textContent="Wen ruft ihr an?"; $("phoneDone").hidden=true; $("phoneCancel").hidden=false;
+  $("phoneBody").innerHTML="";
+  PEOPLE.forEach(p=>{ const b=document.createElement("button"); b.className="person"; b.innerHTML=`${p.name}<span>${p.about}</span>`; b.onclick=()=>call(p); $("phoneBody").append(b); });
+  $("dlgPhone").showModal();
+}
+function call(p){
+  if(!g.phone) return;
+  g.phone=false; jokers(); Snd.fx("ring");
+  const alive=g.opts.filter(o=>!o.out), expert=p.topic===g.topic;
+  let sure=expert?.98-.018*g.level:.78-.034*g.level; if(alive.length===2) sure+=(1-sure)*.35;
+  const right=Math.random()<sure, o=right?alive.find(x=>x.ok):shuffle(alive.filter(x=>!x.ok))[0];
+  const pct=clamp(Math.round((sure*100+(Math.random()-.5)*16)/5)*5,20,95), name=`${"ABCD"[g.opts.indexOf(o)]}, ${o.text}`;
+  $("dpT").textContent=p.name; $("phoneCancel").hidden=true; $("phoneDone").hidden=false;
+  const say=document.createElement("p"); say.className="say";
+  say.textContent=pct>=80?`Das weiß ich! Nehmt ${name}. Da bin ich mir zu ${pct} Prozent sicher.`
+    :pct>=55?`Ich glaube, es ist ${name}. Sagen wir, zu ${pct} Prozent.`
+    :`Puh, da muss ich raten: ${name}. Mehr als ${pct} Prozent gebe ich euch darauf nicht.`;
+  $("phoneBody").replaceChildren(say); note(o,"Telefon"); $("phoneDone").focus();
+}
+
+/* ---------- Auflösung ---------- */
+function freeze(){ g.opts.forEach(o=>o.el.disabled=true); $("btnQuit").hidden=true; Snd.stop(); jokers(); }
+function lock(){
+  if(g.phase!=="pick"||g.sel<0) return;
+  g.phase="wait"; freeze(); g.opts[g.sel].el.classList.add("wait"); mood("wait"); $("bulbs").classList.add("chase");
+  $("btnLock").disabled=true; $("btnLock").textContent="Mal sehen …";
+  const dur=g.level<6?1.5:g.level<11?2.1:2.8; Snd.fx("lock",dur);
+  setTimeout(()=>reveal(false),dur*1000);
+}
+function timeUp(){ g.phase="wait"; g.sel=-1; g.opts.forEach(o=>o.el.setAttribute("aria-pressed","false")); freeze(); reveal(true); }
+
+function reveal(late){
+  const c=late?null:g.opts[g.sel], right=g.opts.find(o=>o.ok), L=g.level;
+  g.phase="done"; g.ok=!!c&&c.ok; $("bulbs").classList.remove("chase"); mood(g.ok?"ok":"no");
+  if(c) c.el.classList.remove("wait");
+  right.el.classList.add("right"); right.el.lastChild.textContent="Richtig";
+  if(c&&!c.ok){ c.el.classList.add("wrong"); c.el.lastChild.textContent="Falsch"; }
+  let head;
+  if(g.ok) head=L===15?"Richtig! Das ist die Million!":SAFE.includes(L)?`Richtig! ${fmt(PRIZES[L-1])} Taler sind jetzt sicher.`:`Richtig! Ihr habt ${fmt(PRIZES[L-1])} Taler.`;
+  else head=(late?"Zeit abgelaufen. Richtig ist: ":"Leider falsch. Richtig ist: ")+right.text;
+  if(g.ok&&L<15) Snd.fx(SAFE.includes(L)?"safe":"right"); else if(g.ok) Snd.fx("million"); else Snd.fx(late?"timeup":"wrong");
+  $("controls").hidden=true; $("dock").classList.add(g.ok?"ok":"no");
+  const st=document.createElement("strong"), p=document.createElement("p"); st.textContent=head; p.textContent=g.why;
+  $("feedback").replaceChildren(st,p);
+  const n=$("btnNext"); n.hidden=false; n.textContent=g.ok&&L<15?`Weiter zu Stufe ${L+1}`:"Ergebnis ansehen"; n.focus({preventScroll:true});
+}
+function next(){
+  if(g.phase!=="done") return;
+  if(!g.ok) return finish(safeLevel(g.level-1),"lost");
+  if(g.level===15) return finish(15,"million");
+  g.level++; render();
+}
+function finish(level,how){
+  const amount=level?PRIZES[level-1]:0, old=mem.best;
+  g.phase="end"; Snd.stop(); mood(); if(amount>old){ mem.best=amount; save(); }
+  if(how==="quit") Snd.fx("quit");
+  stairs($("endStairs"),level,level,"Euer Gewinn",amount,"");
+  $("endTitle").textContent=how==="million"?"Ihr seid Taler-Millionäre!":how==="quit"?"Klug aufgehört":amount?"Die sichere Stufe hat gehalten":"Diesmal geht ihr leer aus";
+  $("endText").textContent=how==="million"?"Alle 15 Fragen richtig. Höher geht es auf dieser Treppe nicht."
+    :how==="quit"?`Ihr nehmt ${fmt(amount)} Taler mit. Die Frage auf Stufe ${g.level} bleibt offen.`
+    :amount?`Auf Stufe ${g.level} war Schluss, aber ${fmt(amount)} Taler gehören euch.`
+    :`Auf Stufe ${g.level} war Schluss. Ab Stufe 5 ist der erste Gewinn sicher.`;
+  $("endBest").textContent=amount>old&&old>0?`Neuer Rekord! Bisher waren es ${fmt(old)} Taler.`:mem.best?`Rekord auf diesem Gerät: ${fmt(mem.best)} Taler`:"";
+  if(how==="million") for(let i=0;i<45;i++){ const c=document.createElement("span"); c.className="coin"; c.style.cssText=`left:${Math.random()*100}%;animation-duration:${2.4+Math.random()*2.6}s;animation-delay:${Math.random()*2.5}s`; c.onanimationend=()=>c.remove(); document.body.append(c); }
+  show("end"); $("endTitle").focus({preventScroll:true});
+}
+function home(){ best(); show("start"); }
+function best(){ $("best").hidden=!mem.best; $("best").textContent=`Rekord auf diesem Gerät: ${fmt(mem.best)} Taler`; }
+
+/* ---------- Bedienung ---------- */
+$("btnStart").onclick=$("btnAgain").onclick=newGame; $("btnHome").onclick=home;
+$("optSound").onclick=$("btnSound").onclick=()=>Snd.toggle();
+$("optTimer").onclick=()=>{ mem.timer=!mem.timer; save(); labels(); };
+$("jHalf").onclick=useHalf; $("jCrowd").onclick=useCrowd; $("jPhone").onclick=openPhone;
+$("btnLock").onclick=lock; $("btnNext").onclick=next;
+$("btnSteps").onclick=()=>{ steps($("stepsDlg")); $("dlgSteps").showModal(); };
+$("btnQuit").onclick=()=>{ if(g.phase!=="pick") return; $("dqT").textContent=`Mit ${fmt(won())} Talern aufhören?`; $("dlgQuit").showModal(); };
+$("btnQuitYes").onclick=()=>{ $("dlgQuit").close(); finish(g.level-1,"quit"); };
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+// Am PC: Tasten A bis D oder 1 bis 4 wählen, Enter loggt ein
+document.addEventListener("keydown",e=>{
+  if(!g||$("game").hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat||document.querySelector("dialog[open]")) return;
+  const k=e.key.toLowerCase(); let i="abcd".indexOf(k); if(i<0) i="1234".indexOf(k);
+  if(i>=0) return pick(i);
+  if(e.key==="Enter"&&g.phase==="pick"&&g.sel>=0&&(document.activeElement===document.body||document.activeElement===$("question")||document.activeElement===g.opts[g.sel].el)){ e.preventDefault(); lock(); }
+});
+
+$("logo").innerHTML=[..."Taler-Treppe"].map((c,i)=>`<span style="--i:${i}" aria-hidden="true">${c}</span>`).join("");
+$("startBulbs").innerHTML=$("bulbs").innerHTML="<i></i>".repeat(SECONDS);
+labels(); best();
+
+/* ---------- App auf dem Handy: Installieren und Offline-Modus ---------- */
+let installer=null;
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installer=e; $("btnInstall").hidden=false; });
+window.addEventListener("appinstalled",()=>{ installer=null; $("btnInstall").hidden=true; });
+$("btnInstall").onclick=()=>{ if(installer){ installer.prompt(); installer=null; $("btnInstall").hidden=true; } };
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
