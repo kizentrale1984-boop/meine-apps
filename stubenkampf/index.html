@@ -160,7 +160,8 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const ke
   if(e.code==='KeyP'||e.code==='Escape')pauseTaste();
   for(const i of[0,1]){const k=TASTEN[i][e.code];if(k)HIER[allein?0:i].setz(k,true,e.code)}});
 addEventListener('keyup',e=>{for(const i of[0,1]){const k=TASTEN[i][e.code];if(k)HIER[allein?0:i].setz(k,false,e.code)}});
-const losLassen=()=>{for(const e of new Set([...EIN,...HIER]))e.leer()};
+// Mit eigenem HIER (zwei Handys) bleibt EIN unberuehrt, sonst liefen die Kaempfe auseinander
+const losLassen=()=>{for(const e of new Set(HIER))e.leer()};
 addEventListener('blur',()=>{losLassen();pauseAn()});document.addEventListener('visibilitychange',()=>{if(document.hidden){losLassen();pauseAn();TON.ac?.suspend?.()}else TON.ac?.resume?.()});
 let warVoll=false;document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&warVoll)pauseAn();warVoll=!!document.fullscreenElement});
 function vollbild(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})}catch{}}
@@ -768,12 +769,12 @@ function menueListe(L,x,y,z,sel,{m=1,ab=16}={}){L.forEach((q,i)=>{const an=i===s
 // Zurueck-Knopf fuer Maus und Finger
 function zurueckKnopf(f){const x=-Math.min(RA,64);NACH.push(()=>{kasten(6+x,6,62,18,'#0c0612');kasten(7+x,7,60,16,'#ffc040');kasten(8+x,8,58,14,'#5a2c08');text('ZURÜCK',37+x,11,{m:1})});KNOPF.push({x:x-4,y:0,w:84,h:34,tu:()=>{neinPiep();f()}})}
 function menueTasten(L,z,zu){while(MENU.length){const{b}=MENU.shift();if(b==='u'){z.sel=(z.sel+L.length-1)%L.length;waehlPiep()}else if(b==='d'){z.sel=(z.sel+1)%L.length;waehlPiep()}else if(b==='ok'){okPiep();L[z.sel].tu&&L[z.sel].tu(1);return}else if((b==='l'||b==='r')&&L[z.sel].lr){L[z.sel].tu(b==='r'?1:-1);waehlPiep()}else if(b==='zu'&&zu){neinPiep();zu();return}}}
-const zurueckTitel=()=>{allein=true;HIER=EIN;ICH=0;geh(titelSzene);titelSzene.menue=true;titelSzene.t=60};
-const FREI=i=>i!==BOSS||STAND.krampus;      // der Krampus ist erst waehlbar, wenn man ihn besiegt hat
+const zurueckTitel=()=>{if(NETZ)NETZ.ende();allein=true;HIER=EIN;ICH=0;geh(titelSzene);titelSzene.menue=true;titelSzene.t=60};
+const FREI=i=>i!==BOSS||STAND.krampus||NETZ&&NETZ.krampus;      // der Krampus ist erst waehlbar, wenn man ihn besiegt hat
 
 // ----- Startbildschirm
-const titelSzene={t:0,sel:0,neu(){this.t=0;this.menue=false;this.sel=0;this.ruhe=0;this.paar??=[0,1];musik('menue');pause=false;arenaNeu('abend')},tipp(){this.ruhe=0;if(!this.menue){if(TOUCH.an&&!document.fullscreenElement&&!INSTALLIERT())TOUCH.voll=true;this.menue=true;ansage('v_titel');okPiep()}},
-  L(){return[{t:'1 SPIELER',tu:()=>geh(artSzene)},{t:'2 SPIELER',tu:()=>{if(TOUCH.an&&!padZahl){this.hinweis=takt+200;return}SPIEL={art:'zwei',ki:null,leiter:null,n:0,punkte:0};geh(wahlSzene)}},{t:'BESTENLISTE',tu:()=>geh(listeSzene)},{t:'STEUERUNG',tu:()=>geh(hilfeSzene)},{t:'OPTIONEN',tu:()=>geh(optSzene)},{t:'VOLLBILD',tu:vollbildKnopf}]},
+const titelSzene={t:0,sel:0,neu(){this.t=0;this.menue=false;this.sel=0;this.ruhe=0;this.paar??=[0,1];musik('menue');pause=false;arenaNeu('abend')},zuZweit(){if(TOUCH.an&&!padZahl){this.hinweis=takt+200;return}SPIEL={art:'zwei',ki:null,leiter:null,n:0,punkte:0};geh(wahlSzene)},tipp(){this.ruhe=0;if(!this.menue){if(TOUCH.an&&!document.fullscreenElement&&!INSTALLIERT())TOUCH.voll=true;this.menue=true;ansage('v_titel');okPiep()}},
+  L(){return[{t:'1 SPIELER',tu:()=>geh(artSzene)},{t:'2 SPIELER',tu:()=>TOUCH.an?geh(zweiSzene):this.zuZweit()},{t:'BESTENLISTE',tu:()=>geh(listeSzene)},{t:'STEUERUNG',tu:()=>geh(hilfeSzene)},{t:'OPTIONEN',tu:()=>geh(optSzene)},{t:'VOLLBILD',tu:vollbildKnopf}]},
   takt(){this.t++;arenaTakt();if(MENU.length)this.ruhe=0;else this.ruhe++;if(!this.menue){if(MENU.length){MENU.length=0;this.tipp()}}else menueTasten(this.L(),this,()=>{this.menue=false});
     // Vorfuehrung: nach einer Weile kaempft der Computer gegen sich selbst
     if(szene===this&&this.ruhe>1500&&!zuBl){this.ruhe=0;const a=Math.random()*7|0,b=(a+1+(Math.random()*6|0))%7;AUSW.w=[a,b];SPIEL={art:'demo',ki:1.6,leiter:null,n:0,punkte:0};blendeZu(()=>geh(kampfSzene))}
@@ -782,8 +783,8 @@ const titelSzene={t:0,sel:0,neu(){this.t=0;this.menue=false;this.sel=0;this.ruhe
     zeichneGross(WER[a],0,2,-72-(1-k*u)*260,52+s,1,dunkel(a));zeichneGross(WER[b],0,2,556+(1-k*u)*260,54-s,-1,dunkel(b));if(this.menue)kasten(158,TOUCH.an?150:156,164,TOUCH.an?114:104,'rgba(14,4,30,.80)');
     if(this.t>14){const q=klemm((this.t-14)/9,0,1);ex('logo1',B/2,46-(1-q)*70)}if(this.t>24){const q=klemm((this.t-24)/7,0,1);ex('logo2',B/2+2,98,{s:1+(1-q)*2,a:q})}
     if(this.t===31){eins('hs',1);arenaStoss(4)}if(this.t>31&&this.t<41)kasten(0,0,B,H,`rgba(255,255,255,${(41-this.t)*.06})`);
-    if(this.t>40){text('DAS WOHNZIMMER-DUELL',B/2,137,{m:1,f:'#ffe8b0',r:2});if(this.menue){menueListe(this.L(),B/2,TOUCH.an?158:165,this,this.sel,{ab:TOUCH.an?18:16});if(this.hinweis>takt){kasten(60,104,360,34,'#0c0612');kasten(61,105,358,32,'#8c2434');text('ZU ZWEIT GEHT ES AM PC',B/2,110,{m:1});text('ODER AM HANDY MIT GAMEPAD',B/2,123,{m:1,f:'#ffe8b0'})}}
-      else{if(takt%56<38)text(TOUCH.an?'TIPPEN ZUM STARTEN':'BELIEBIGE TASTE DRÜCKEN',B/2,206,{m:1,r:2});text('FASSUNG 2.0',B/2,258,{m:1,art:'klein',f:'#a898b0'})}}}};
+    if(this.t>40){text('DAS WOHNZIMMER-DUELL',B/2,137,{m:1,f:'#ffe8b0',r:2});if(this.menue){menueListe(this.L(),B/2,TOUCH.an?158:165,this,this.sel,{ab:TOUCH.an?18:16})}
+      else{if(takt%56<38)text(TOUCH.an?'TIPPEN ZUM STARTEN':'BELIEBIGE TASTE DRÜCKEN',B/2,206,{m:1,r:2});text('FASSUNG '+FASSUNG,B/2,258,{m:1,art:'klein',f:'#a898b0'})}}}};
 
 // ----- 1 Spieler: Turnier, Dauerkampf oder Uebungsraum
 const artSzene={sel:0,neu(){this.sel=0},L(){const R=[],T=STAND.turnier;if(T&&T.leiter)R.push({t:'TURNIER FORTSETZEN',i:'KAMPF '+(T.n+1)+' VON 6 MIT '+NAME[WER[T.ich]]+', '+T.punkte+' PUNKTE',tu:()=>{SPIEL={art:'turnier',ki:T.ki,leiter:T.leiter,n:T.n,punkte:T.punkte};AUSW.w=[T.ich,T.leiter[T.n]];blendeZu(()=>geh(vsSzene))}});
@@ -807,21 +808,21 @@ const FELD=['#0f5460','#5c2050','#5c3414','#1c5434','#54285c','#20505c','#4c5414
 const FX=[34,36,30,30,32,30,32,42],FY=[18,20,18,18,14,12,14,30];      // Ausschnitt des Gesichts in der Bueste
 const wahlSzene={neu(){this.t=0;const ueb=SPIEL.art==='ueben';AUSW.fertig=[false,SPIEL.ki!=null];if(!FREI(AUSW.w[0]))AUSW.w[0]=0;if(!FREI(AUSW.w[1]))AUSW.w[1]=1;this.vb=0;this.solo=SPIEL.ki!=null;this.reihum=ueb;musik('menue');ansage('v_waehl');AR.art='abend'},
   nimm(p,i){if(AUSW.fertig[p])return;if(!FREI(i)){neinPiep();this.zu=takt;return}AUSW.w[p]=i;AUSW.fertig[p]=true;okPiep();ansage('v_'+WER[i]);const w=WER[i];setTimeout(()=>eins(w+'_a',3),500)},
-  takt(){this.t++;arenaTakt();while(MENU.length){const{b,p:q}=MENU.shift();const p=this.solo?0:this.reihum?(AUSW.fertig[0]?1:0):q;if(b==='zu'){if(this.reihum&&AUSW.fertig[0]&&!AUSW.fertig[1]){AUSW.fertig[0]=false;continue}if(AUSW.fertig[p]&&!(p===1&&this.solo)){AUSW.fertig[p]=false;this.vb=0;continue}neinPiep();this.solo||this.reihum?geh(artSzene):zurueckTitel();return}if(AUSW.fertig[p])continue;const w=AUSW.w;if(b==='l'||b==='r'){w[p]=(w[p]&4)+((w[p]&3)+(b==='r'?1:3))%4;waehlPiep()}else if(b==='u'||b==='d'){w[p]^=4;waehlPiep()}else if(b==='ok')this.nimm(p,w[p])}
-    if(AUSW.fertig[0]&&AUSW.fertig[1]&&++this.vb===70)this.los()},
-  los(){const ich=AUSW.w[0],andere=[0,1,2,3,4,5,6].filter(i=>i!==ich).sort(()=>Math.random()-.5);
+  takt(){this.t++;arenaTakt();while(MENU.length){const{b,p:q}=MENU.shift();const p=NETZ?ICH:this.solo?0:this.reihum?(AUSW.fertig[0]?1:0):q;if(b==='zu'){if(this.reihum&&AUSW.fertig[0]&&!AUSW.fertig[1]){AUSW.fertig[0]=false;continue}if(NETZ&&this.vb>50)continue;if(AUSW.fertig[p]&&!(p===1&&this.solo)){AUSW.fertig[p]=false;this.vb=0;continue}neinPiep();this.solo||this.reihum?geh(artSzene):zurueckTitel();return}if(AUSW.fertig[p])continue;const w=AUSW.w;if(b==='l'||b==='r'){w[p]=(w[p]&4)+((w[p]&3)+(b==='r'?1:3))%4;waehlPiep()}else if(b==='u'||b==='d'){w[p]^=4;waehlPiep()}else if(b==='ok')this.nimm(p,w[p])}
+    if(!(AUSW.fertig[0]&&AUSW.fertig[1]))this.vb=0;else if(++this.vb===70)this.los()},
+  los(){if(NETZ){if(ICH===0)NETZ.starte();return}const ich=AUSW.w[0],andere=[0,1,2,3,4,5,6].filter(i=>i!==ich).sort(()=>Math.random()-.5);
     if(SPIEL.art==='turnier'){SPIEL.leiter=andere.slice(0,5).concat(BOSS);SPIEL.n=0;AUSW.w[1]=SPIEL.leiter[0]}else if(SPIEL.art==='dauer')AUSW.w[1]=andere[0];
     blendeZu(()=>geh(SPIEL.art==='ueben'?kampfSzene:vsSzene))},
   zeichne(){hinter(.62);const zwei=!this.solo;
     for(const p of zwei?[0,1]:[0]){const wi=AUSW.w[p],w=WER[wi],F=p?-1:1,frei=FREI(wi);const gl=p&&AUSW.w[0]===AUSW.w[1]?1:0,mx=p?413:67;kasten(p?346:0,58,134,150,p?'rgba(30,60,150,.35)':'rgba(150,24,40,.35)');
       const an=FIG[w].an,A=AUSW.fertig[p]?an.win:an.idle,t=AUSW.fertig[p]?Math.min(this.vb+20,A.at.at(-1)):takt%A.end;let i=0;while(i+1<A.at.length&&A.at[i+1]<=t)i++;kasten(p?366:26,196,88,5,'rgba(0,0,0,.4)');zeichneRoh(w,gl,A.f[i],p?410:68,199,F,frei?null:'#140818');
-      if(frei)ex('n_'+w,mx,222);else text('???',mx,218,{m:1,r:2,f:'#ffd440'});text(frei?INFO[w].stil:'NOCH GESPERRT',mx,238,{m:1,art:'klein',f:'#ffe8b0'});text(frei?INFO[w].zeile:'BESIEGE IHN IM TURNIER',mx,248,{m:1,art:'klein',f:'#c8b8a8'});text(this.reihum?(p?'GEGNER':'DU'):zwei?'SPIELER '+(p+1):'DU',mx,62,{m:1,f:p?'#78b8ff':'#ff8070'});if(AUSW.fertig[p])text('BEREIT!',mx,75,{m:1,f:takt%16<9?'#fff':'#ffd440',r:2})}
+      if(frei)ex('n_'+w,mx,222);else text('???',mx,218,{m:1,r:2,f:'#ffd440'});text(frei?INFO[w].stil:'NOCH GESPERRT',mx,238,{m:1,art:'klein',f:'#ffe8b0'});text(frei?INFO[w].zeile:'BESIEGE IHN IM TURNIER',mx,248,{m:1,art:'klein',f:'#c8b8a8'});text(this.reihum?(p?'GEGNER':'DU'):NETZ?(p===ICH?'DU':'GEGNER'):zwei?'SPIELER '+(p+1):'DU',mx,62,{m:1,f:p?'#78b8ff':'#ff8070'});if(AUSW.fertig[p])text('BEREIT!',mx,75,{m:1,f:takt%16<9?'#fff':'#ffd440',r:2})}
     if(!zwei){const wi=AUSW.w[0],n=WER[wi],w=INFO[n];kasten(346,58,134,150,'rgba(30,20,50,.55)');if(FREI(wi)){[['SPEZIAL 1',w.n1],['SPEZIAL 2',w.n2],['SUPERANGRIFF',w.su]].forEach(([k,t],i)=>{text(k,356,66+i*24,{art:'klein',f:i===2?'#ffd440':'#ffe8b0'});text(t,356,74+i*24,{art:breite(t)>118?'klein':'gross'})});
       const S=FIG[n],r=Math.max(S.an.sH.reich,S.an.sK.reich),v=[w.tempo/2.15,klemm((S.an.sH.dmg-5)/10,0,1),klemm((r-46)/42,.2,1),klemm(w.mass*.72,.2,1)];['TEMPO','KRAFT','WEITE','MASSE'].forEach((t,i)=>{text(t,356,143+i*15,{f:'#ffe8b0'});for(let j=0;j<5;j++)kasten(404+j*13,143+i*15,11,7,j<Math.round(v[i]*5)?'#f8a020':'#3c3050')})}else text('?',413,120,{m:1,r:2})}
     ex('waehl',B/2+(TOUCH.an?16:0),26);zurueckKnopf(()=>this.solo||this.reihum?geh(artSzene):zurueckTitel());
     WER.forEach((w,i)=>{const g=51,x=138+(i%4)*g,y=66+(i/4|0)*(g+14);kasten(x-1,y-1,g,g+12,'#0c0610');kasten(x,y,g-2,g+10,'#f8d040');kasten(x+1,y+1,g-4,g+8,FELD[i]);for(let k=0;k<7;k++)kasten(x+1,y+1+k*8,g-4,4,'rgba(255,255,255,.05)');c.save();c.beginPath();c.rect(x+1,y+1,g-4,g+8);c.clip();zeichneGross(w,0,0,x-FX[i],y-FY[i]+1,1,FREI(i)?null:'#140818');c.restore();if(!FREI(i))text('?',x+24,y+24,{m:1,r:2,f:takt-(this.zu??-99)<30&&takt%8<4?'#ff5040':'#ffd440'});
-      const rahm=(f,o)=>{if((takt+o)%14<10){c.strokeStyle=f;c.lineWidth=2;c.strokeRect(x+o,y+o,g-2-2*o,g+10-2*o)}};if(AUSW.w[0]===i){rahm('#ff4848',1);kasten(x,y,17,10,'#d02030');text(zwei&&!this.reihum?'1P':'DU',x+1,y+1,{r:0})}if(zwei&&AUSW.w[1]===i){rahm('#48a0ff',3);kasten(x+g-19,y,17,10,'#2050c8');text(this.reihum?'GG':'2P',x+g-18,y+1,{r:0})}
-      KNOPF.push({x:x-1,y:y-1,w:g,h:g+12,tu:()=>{const p=!AUSW.fertig[0]?0:1;if(this.solo&&p)return;if(AUSW.w[p]===i)this.nimm(p,i);else{AUSW.w[p]=i;waehlPiep()}}})});
+      const rahm=(f,o)=>{if((takt+o)%14<10){c.strokeStyle=f;c.lineWidth=2;c.strokeRect(x+o,y+o,g-2-2*o,g+10-2*o)}};if(AUSW.w[0]===i){rahm('#ff4848',1);kasten(x,y,17,10,'#d02030');text(NETZ?(ICH?'GG':'DU'):zwei&&!this.reihum?'1P':'DU',x+1,y+1,{r:0})}if(zwei&&AUSW.w[1]===i){rahm('#48a0ff',3);kasten(x+g-19,y,17,10,'#2050c8');text(NETZ?(ICH?'DU':'GG'):this.reihum?'GG':'2P',x+g-18,y+1,{r:0})}
+      KNOPF.push({x:x-1,y:y-1,w:g,h:g+12,tu:()=>{const p=NETZ?ICH:!AUSW.fertig[0]?0:1;if(this.solo&&p||NETZ&&AUSW.fertig[p])return;if(AUSW.w[p]===i)this.nimm(p,i);else{AUSW.w[p]=i;waehlPiep()}}})});
     text(TOUCH.an?'ZWEIMAL ANTIPPEN ZUM WÄHLEN':'PFEILE ODER W A S D, DANN F',B/2,200,{m:1,art:'klein',f:'#c8b8a8'})}};
 
 // ----- Gegenueberstellung, im Turnier mit dem Weg zum Krampus
@@ -834,7 +835,7 @@ const vsSzene={neu(){this.t=0;this.boss=SPIEL.leiter&&SPIEL.n===5;musik(null);if
     else text(SPIEL.art==='dauer'?'GEGNER '+(SPIEL.n+1)+'   PUNKTE '+SPIEL.punkte:'ORT: DAS WOHNZIMMER',B/2,246,{m:1,f:'#ffe8b0'})}};
 
 // ----- Kampf
-const kampfSzene={sel:0,neu(){const S=SPIEL,boss=S.leiter&&S.n===5;allein=S.ki!=null||S.art==='ueben';losLassen();pause=false;
+const kampfSzene={sel:0,neu(){const S=SPIEL,boss=S.leiter&&S.n===5;allein=S.ki!=null||S.art==='ueben';losLassen();pause=false;S.start?.();
     const o={ki:S.ki,ende:(s,v)=>this.vorbei(s,v)};
     if(S.art==='turnier'){o.punkte=S.punkte;o.ki=boss?[1.1,1.9,2.8][S.ki]:klemm(S.ki-.4+S.n*.2,0,2.4);o.licht=boss?['krampus']:[['tag','abend','nacht'],['abend','nacht','abend'],['nacht','tag','abend']][S.n%3];if(boss)o.hart=[1,[1,.9,.82][S.ki]]}
     if(S.art==='dauer')Object.assign(o,{ki:Math.min(2.8,.3+S.n*.22),siege:1,hp1:S.hp,kraft1:S.kraft,punkte:S.punkte,titel:'GEGNER '+(S.n+1),licht:[['tag','abend','nacht'][S.n/2%3|0]]});
@@ -847,12 +848,12 @@ const kampfSzene={sel:0,neu(){const S=SPIEL,boss=S.leiter&&S.n===5;allein=S.ki!=
     if(S.art==='dauer'&&s.i===0){S.n++;S.hp=Math.min(LEBEN,Math.round(s.hp+38));S.kraft=s.kraft;const alt=AUSW.w[1];AUSW.w[1]=wahl([0,1,2,3,4,5,6].concat(S.n>=5?[7]:[]).filter(i=>i!==alt&&i!==AUSW.w[0]));return blendeZu(()=>geh(vsSzene))}
     if(S.art==='turnier'){if(s.i===0){S.n++;if(S.n>5){STAND.turnier=null;this.neuKrampus=!STAND.krampus;STAND.krampus=1;merke();return blendeZu(()=>geh(abspannSzene))}STAND.turnier={ich:AUSW.w[0],leiter:S.leiter,n:S.n,punkte:S.punkte,ki:S.ki};merke()}}
     blendeZu(()=>geh(endSzene,s,v))},
-  tasten(){return SPIEL.art!=='demo'},
+  tasten(){return SPIEL.tasten?SPIEL.tasten():SPIEL.art!=='demo'},
   L(){const zu=f=>()=>{pause=false;f()},R=[{t:'WEITER',tu:zu(losLassen)}];if(SPIEL.art==='ueben')R.push({t:'PUPPE  '+['','STEHT','BLOCKT','SPRINGT','KÄMPFT'][SPIEL.puppe],lr:1,tu:s=>{SPIEL.puppe=(SPIEL.puppe-1+s+4)%4+1;KA.o.ueben=SPIEL.puppe;KA.o.ki=SPIEL.puppe===4?1:null;KA.ki=null;EIN[1].leer()}});
     if(SPIEL.art!=='dauer')R.push({t:'KAMPF NEU STARTEN',tu:zu(()=>geh(kampfSzene))});R.push({t:'FIGUREN WÄHLEN',tu:zu(()=>{allein=true;if(SPIEL.art==='turnier')SPIEL={art:'turnier',ki:SPIEL.ki,leiter:[],n:0,punkte:0};if(SPIEL.art==='dauer')SPIEL={...SPIEL,n:0,punkte:0,hp:LEBEN,kraft:0};geh(wahlSzene)})},{t:'HAUPTMENÜ',tu:zu(zurueckTitel)});return R},
   tipp(){if(SPIEL.art==='demo')zurueckTitel()},
-  takt(){if(pause){menueTasten(this.L(),this);return}if(SPIEL.art==='demo'&&(MENU.length||++this.t>2600)&&!zuBl){MENU.length=0;blendeZu(()=>{allein=true;EIN[0].leer();geh(titelSzene)})}MENU.length=0;SPIEL.takt?SPIEL.takt():KA.takt()},
-  zeichne(){if(pause)KNOPF=[];KA.zeichne();if(SPIEL.art==='demo'&&takt%60<42)text('VORFÜHRUNG - TASTE DRÜCKEN ZUM SPIELEN',B/2,232,{m:1,r:2,f:'#ffd440'});if(pause){KNOPF=[];kasten(0,0,B,H,'rgba(10,4,26,.72)');ex('pause',B/2,66);menueListe(this.L(),B/2,106,this,this.sel,{ab:TOUCH.an?27:18});if(!TOUCH.an)text('P ODER ESC: WEITER',B/2,212,{m:1,art:'klein',f:'#c8b8a8'})}},
+  takt(){if(pause){menueTasten(this.L(),this);return}if(SPIEL.art==='demo'&&(MENU.length||++this.t>2600)&&!zuBl){MENU.length=0;blendeZu(()=>{allein=true;EIN[0].leer();geh(titelSzene)})}if(SPIEL.takt)SPIEL.takt();MENU.length=0;if(!SPIEL.takt)KA.takt()},
+  zeichne(){if(pause)KNOPF=[];KA.zeichne();if(SPIEL.zeichne)SPIEL.zeichne();if(SPIEL.art==='demo'&&takt%60<42)text('VORFÜHRUNG - TASTE DRÜCKEN ZUM SPIELEN',B/2,232,{m:1,r:2,f:'#ffd440'});if(pause){KNOPF=[];kasten(0,0,B,H,'rgba(10,4,26,.72)');ex('pause',B/2,66);menueListe(this.L(),B/2,106,this,this.sel,{ab:TOUCH.an?27:18});if(!TOUCH.an)text('P ODER ESC: WEITER',B/2,212,{m:1,art:'klein',f:'#c8b8a8'})}},
   oben(){if(kaempft())tastenfeld(KA)}};
 function pauseAn(){if((szene===kampfSzene||szene===bonusSzene)&&SPIEL.art!=='demo'&&!pause&&KA&&!['pose','fertig','bilanz'].includes(KA.phase)){if(SPIEL.pause)return SPIEL.pause();pause=true;szene.sel=0;MENU.length=0}}
 function pauseTaste(){if(szene!==kampfSzene&&szene!==bonusSzene)return;if(pause){pause=false;losLassen();MENU.length=0;setTimeout(()=>MENU.length=0)}else pauseAn()}
@@ -863,8 +864,8 @@ const bonusSzene={sel:0,neu(){allein=true;losLassen();pause=false;KA=new Bonus(W
   zeichne(){KA.zeichne();if(pause){KNOPF=[];kasten(0,0,B,H,'rgba(10,4,26,.72)');ex('pause',B/2,66);menueListe(this.L(),B/2,116,this,this.sel,{ab:TOUCH.an?27:18})}},oben(){if(kaempft())tastenfeld(KA)}};
 
 // ----- Ergebnis
-const endSzene={neu(s,v){this.t=0;this.s=s;this.v=v||KA.F[s.i^1];this.sel=0;allein=true;this.sp=wahl(s.I.spruch);this.gew=SPIEL.ki==null||s.i===0;this.dauer=SPIEL.art==='dauer';musik(this.gew?'sieg':'aus',1,1);this.rek=!this.gew&&SPIEL.art!=='zwei'&&platz(SPIEL.punkte)<8&&SPIEL.punkte>0;setTimeout(()=>{if(szene===endSzene&&TON.soll!=='menue')musik('menue')},6800)},
-  L(){const R=[],S=SPIEL;if(this.dauer){if(this.rek)R.push({t:'IN DIE BESTENLISTE EINTRAGEN',tu:()=>geh(namenSzene)});R.push({t:'NOCH EINMAL',tu:()=>{SPIEL={art:'dauer',ki:.3,leiter:null,n:0,punkte:0,hp:LEBEN,kraft:0};wahlSzene.solo=true;AUSW.w[1]=wahl([0,1,2,3,4,5,6].filter(i=>i!==AUSW.w[0]));blendeZu(()=>geh(vsSzene))}})}
+const endSzene={neu(s,v){this.t=0;this.s=s;this.v=v||KA.F[s.i^1];this.sel=0;allein=true;this.sp=wahl(s.I.spruch);this.gew=NETZ?s.i===ICH:SPIEL.ki==null||s.i===0;this.dauer=SPIEL.art==='dauer';musik(this.gew?'sieg':'aus',1,1);this.rek=!this.gew&&SPIEL.art!=='zwei'&&SPIEL.art!=='netz'&&platz(SPIEL.punkte)<8&&SPIEL.punkte>0;setTimeout(()=>{if(szene===endSzene&&TON.soll!=='menue')musik('menue')},6800)},
+  L(){const R=[],S=SPIEL;if(NETZ)return[{t:'REVANCHE',tu:()=>ICH===0?NETZ.starte():NETZ.sag({a:'nochmal'})},{t:'NEUE FIGUREN',tu:()=>{NETZ.sag({a:'neu'});NETZ.los={a:'neu'}}},{t:'AUFHÖREN',tu:zurueckTitel}];if(this.dauer){if(this.rek)R.push({t:'IN DIE BESTENLISTE EINTRAGEN',tu:()=>geh(namenSzene)});R.push({t:'NOCH EINMAL',tu:()=>{SPIEL={art:'dauer',ki:.3,leiter:null,n:0,punkte:0,hp:LEBEN,kraft:0};wahlSzene.solo=true;AUSW.w[1]=wahl([0,1,2,3,4,5,6].filter(i=>i!==AUSW.w[0]));blendeZu(()=>geh(vsSzene))}})}
     else if(S.leiter&&this.gew)R.push({t:S.n===2||S.n===4?'ZUR BONUSRUNDE':'NÄCHSTER GEGNER',tu:()=>{AUSW.w[1]=S.leiter[S.n];blendeZu(()=>geh(S.n===2||S.n===4?bonusSzene:vsSzene))}});
     else R.push({t:S.ki==null?'REVANCHE':'NOCH EINMAL VERSUCHEN',tu:()=>{if(S.leiter)S.punkte=Math.floor(S.punkte/2);blendeZu(()=>geh(vsSzene))}});
     R.push({t:'NEUE FIGUREN',tu:()=>{if(S.art==='turnier')SPIEL={art:'turnier',ki:S.ki,leiter:[],n:0,punkte:0};if(this.dauer)SPIEL={art:'dauer',ki:.3,leiter:null,n:0,punkte:0,hp:LEBEN,kraft:0};geh(wahlSzene)}},{t:'HAUPTMENÜ',tu:zurueckTitel});return R},
@@ -872,7 +873,7 @@ const endSzene={neu(s,v){this.t=0;this.s=s;this.v=v||KA.F[s.i^1];this.sel=0;alle
   zeichne(){hinter(.6);const s=this.s,v=this.v,k=1-(1-klemm(this.t/18,0,1))**3;kasten(24,38,124,124,'#0c0610');kasten(26,40,120,120,'#f8d040');kasten(28,42,116,116,FELD[WER.indexOf(s.w)]);c.save();c.beginPath();c.rect(28,42,116,116);c.clip();zeichneGross(s.w,s.farbe,0,30-(1-k)*120,46);c.restore();
     kasten(346,54,100,100,'#0c0610');kasten(348,56,96,96,'#7c7488');kasten(350,58,92,92,'#2c2838');c.save();c.beginPath();c.rect(350,58,92,92);c.clip();zeichneGross(v.w,v.farbe,0,446,40,-1);c.globalAlpha=.45;zeichneGross(v.w,v.farbe,0,446,40,-1,'#30283c');c.restore();text('BESIEGT',396,140,{m:1,f:'#b8b0c0'});
     ex('g_'+s.w,B/2,20);const W=umbruch(this.sp,176);W.forEach((q,i)=>text(q.slice(0,Math.max(0,(this.t-20)/1.5-i*22|0)),247,66+i*14,{m:1,f:'#fff4d8'}));
-    const S=SPIEL;if(this.dauer){text('DU HAST '+S.n+(S.n===1?' GEGNER':' GEGNER')+' GESCHAFFT',B/2,166,{m:1,f:'#ffd440'});text(S.punkte+' PUNKTE',B/2,178,{m:1,f:'#ffe8b0'})}else if(S.leiter){text(this.gew?'SIEG '+S.n+' VON 6':'SO LEICHT GIBST DU NICHT AUF!',B/2,166,{m:1,f:'#ffd440'});text(S.punkte+' PUNKTE',B/2,178,{m:1,f:'#ffe8b0'})}if(this.t>30)menueListe(this.L(),B/2,TOUCH.an?196:198,this,this.sel,{ab:TOUCH.an?23:16})}};
+    const S=SPIEL;if(NETZ){text(this.gew?'DU HAST GEWONNEN!':'DIESMAL HAT ES NICHT GEREICHT',B/2,166,{m:1,f:'#ffd440'});text('SIEGE: DU '+NETZ.stand[ICH]+', GEGNER '+NETZ.stand[ICH^1],B/2,178,{m:1,f:'#ffe8b0'})}else if(this.dauer){text('DU HAST '+S.n+(S.n===1?' GEGNER':' GEGNER')+' GESCHAFFT',B/2,166,{m:1,f:'#ffd440'});text(S.punkte+' PUNKTE',B/2,178,{m:1,f:'#ffe8b0'})}else if(S.leiter){text(this.gew?'SIEG '+S.n+' VON 6':'SO LEICHT GIBST DU NICHT AUF!',B/2,166,{m:1,f:'#ffd440'});text(S.punkte+' PUNKTE',B/2,178,{m:1,f:'#ffe8b0'})}if(this.t>30)menueListe(this.L(),B/2,TOUCH.an?196:198,this,this.sel,{ab:TOUCH.an?23:16})}};
 
 // ----- Abspann nach dem Sieg ueber den Krampus
 const KONFETTI=Array.from({length:70},(_,i)=>[i*97%B,i*53%H,.5+i%5*.22,['#ff5c5c','#5ce07c','#6cb4ff','#ffe870','#ffffff','#ff9cd0'][i%6]]);
@@ -893,6 +894,206 @@ const namenSzene={neu(){this.n=[...(STAND.name||'AAA').padEnd(3,' ')].slice(0,3)
   takt(){arenaTakt();while(MENU.length){const{b}=MENU.shift();if(b==='u')this.dreh(this.i,1);else if(b==='d')this.dreh(this.i,-1);else if(b==='l'){this.i=(this.i+2)%3;waehlPiep()}else if(b==='r'){this.i=(this.i+1)%3;waehlPiep()}else if(b==='ok'){if(this.i<2){this.i++;okPiep()}else{this.fertig();return}}else if(b==='zu'&&this.i>0){this.i--;neinPiep()}}},
   zeichne(){hinter(.62);ex('rekord',B/2,44);text(SPIEL.punkte+' PUNKTE, PLATZ '+(platz(SPIEL.punkte)+1),B/2,72,{m:1,r:2,f:'#ffe8b0'});for(let i=0;i<3;i++){const x=B/2-76+i*56,an=i===this.i;tafelRahmen(x,112,40,44,an?'rgba(140,30,50,.95)':undefined,an&&takt%20<12?'#ffffff':'#f8d040');c.save();c.translate(x+20,134);c.scale(3,3);text(this.n[i],1,-4,{m:1});c.restore();for(const[d,y]of[[1,96],[-1,160]]){c.fillStyle='#ffd440';for(let r=0;r<7;r++)c.fillRect(x+20-r-1,d>0?y+r:y+7-r,r*2+2,1);KNOPF.push({x:x-8,y:y-8,w:56,h:24,tu:()=>{this.i=i;this.dreh(i,d)}})}}
     kasten(B/2-36,190,72,22,'#0c0612');kasten(B/2-35,191,70,20,'#ffc040');kasten(B/2-34,192,68,18,'#8c2434');text('FERTIG',B/2,197,{m:1});KNOPF.push({x:B/2-50,y:184,w:100,h:34,tu:()=>this.fertig()});text(TOUCH.an?'DREI BUCHSTABEN MIT DEN PFEILEN EINSTELLEN':'W S ÄNDERN, A D WECHSELN, F FERTIG',B/2,228,{m:1,art:'klein',f:'#c8b8a8'})}};
+
+// ===== QR-CODE: zeichnen und lesen, selbst geschrieben, ohne fremde Bibliothek =====
+// Nur was der Modus "2 Handys" braucht: Text als Bytes, Fehlerstufe M, Groessen 1 bis 15.
+const QR=(()=>{
+  const ECK=[0,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24],BLK=[0,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10],MAXV=15;
+  // Rechnen im Koerper GF(256)
+  const EX=new Uint8Array(512),LO=new Uint8Array(256);{let x=1;for(let i=0;i<255;i++){EX[i]=EX[i+255]=x;LO[x]=i;x<<=1;if(x&256)x^=0x11d}EX[510]=EX[0];EX[511]=EX[1]}
+  const mal=(a,b)=>a&&b?EX[LO[a]+LO[b]]:0;
+  const teiler=n=>{let g=[1];for(let i=0;i<n;i++){const h=new Array(g.length+1).fill(0);g.forEach((q,j)=>{h[j]^=q;h[j+1]^=mal(q,EX[i])});g=h}return g};
+  const rest=(d,n)=>{const g=teiler(n),r=[...d,...new Array(n).fill(0)];for(let i=0;i<d.length;i++){const f=r[i];if(f)for(let j=0;j<=n;j++)r[i+j]^=mal(g[j],f)}return r.slice(d.length)};
+  const MASKE=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,(x,y)=>((x/3|0)+(y/2|0))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+  const formBits=m=>{let r=m;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);return((m<<10)|r)^0x5412};   // Stufe M hat die Kennung 00
+  const formOrte=n=>{const A=[],Z=[];for(let i=0;i<15;i++){A.push(i<6?[8,i]:i<8?[8,i+1]:i===8?[7,8]:[14-i,8]);Z.push(i<8?[n-1-i,8]:[8,n-15+i])}return[A,Z]};
+  // feste Teile: Ecken, Ausrichtung, Taktlinien. m = Bild, f = belegt
+  const FEST={};
+  function fest(v){if(FEST[v])return FEST[v];const n=17+4*v,m=new Uint8Array(n*n),f=new Uint8Array(n*n),s=(x,y,d)=>{if(x>=0&&y>=0&&x<n&&y<n){m[y*n+x]=d?1:0;f[y*n+x]=1}};
+    for(let i=0;i<n;i++){s(6,i,i%2===0);s(i,6,i%2===0)}
+    for(const[a,b]of[[3,3],[n-4,3],[3,n-4]])for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.max(Math.abs(x),Math.abs(y));s(a+x,b+y,d!==2&&d!==4)}
+    if(v>1){const k=(v/7|0)+2,st=k===2?0:Math.ceil((n-13)/(k*2-2))*2,P=[6];for(let i=0;i<k-1;i++)P.splice(1,0,n-7-i*(st||0));const O=[...new Set(P)];O.forEach((a,i)=>O.forEach((b,j)=>{if((i===0&&j===0)||(i===0&&j===O.length-1)||(i===O.length-1&&j===0))return;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)s(a+x,b+y,Math.max(Math.abs(x),Math.abs(y))!==1)}))}
+    for(const L of formOrte(n))for(const[x,y]of L)s(x,y,0);s(8,n-8,1);
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1f25);const q=v<<12|r;for(let i=0;i<18;i++){const d=q>>>i&1,a=n-11+i%3,b=i/3|0;s(a,b,d);s(b,a,d)}}
+    // Reihenfolge der Datenpunkte: im Zickzack von rechts unten
+    const w=[];for(let r=n-1;r>=1;r-=2){if(r===6)r=5;for(let i=0;i<n;i++)for(let j=0;j<2;j++){const x=r-j,y=((r+1)&2)===0?n-1-i:i;if(!f[y*n+x])w.push(y*n+x)}}
+    const alle=w.length>>3;return FEST[v]={n,m,f,w,alle,daten:alle-ECK[v]*BLK[v]}}
+  // Aufteilung in Bloecke: kurze zuerst
+  const teile=(v)=>{const{alle}=fest(v),b=BLK[v],e=ECK[v],kurz=alle/b|0,lang=alle%b;return Array.from({length:b},(_,i)=>kurz-e+(i>=b-lang?1:0))};
+  function zeichnen(t){const B_=new TextEncoder().encode(t);let v=1;while(v<=MAXV&&fest(v).daten*8<4+(v>9?16:8)+B_.length*8)v++;if(v>MAXV)throw Error('Text zu lang');
+    const{n,m,f,w,alle,daten}=fest(v),bits=[],p=(z,k)=>{for(let i=k-1;i>=0;i--)bits.push(z>>>i&1)};p(4,4);p(B_.length,v>9?16:8);for(const b of B_)p(b,8);p(0,Math.min(4,daten*8-bits.length));while(bits.length%8)bits.push(0);
+    const D=[];for(let i=0;i<bits.length;i+=8)D.push(parseInt(bits.slice(i,i+8).join(''),2));for(let q=0xec;D.length<daten;q^=0xec^0x11)D.push(q);
+    let o=0;const L=teile(v).map(k=>{const d=D.slice(o,o+=k);return{d,e:rest(d,ECK[v])}}),A=[];for(let i=0;i<=L.at(-1).d.length;i++)for(const b of L)if(i<b.d.length)A.push(b.d[i]);for(let i=0;i<ECK[v];i++)for(const b of L)A.push(b.e[i]);
+    let best=null,bw=1e9;for(let k=0;k<8;k++){const q=m.slice();w.forEach((z,i)=>{const b=i<alle*8?A[i>>3]>>>(7-(i&7))&1:0;q[z]=b^(MASKE[k](z%n,z/n|0)?0:1)});const F=formBits(k);for(const O of formOrte(n))O.forEach(([x,y],i)=>q[y*n+x]=F>>>i&1);q[(n-8)*n+8]=1;
+      let s=0;for(const g of[(a,b)=>q[a*n+b],(a,b)=>q[b*n+a]])for(let a=0;a<n;a++){let l=0,c_=-1,z='';for(let b=0;b<n;b++){const d=g(a,b);z+=d;if(d===c_){l++;if(l===5)s+=3;else if(l>5)s++}else{l=1;c_=d}}for(const r of['10111010000','00001011101'])for(let i=z.indexOf(r);i>=0;i=z.indexOf(r,i+1))s+=40}
+      let du=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const d=q[y*n+x];du+=d;if(x<n-1&&y<n-1&&d===q[y*n+x+1]&&d===q[(y+1)*n+x]&&d===q[(y+1)*n+x+1])s+=3}s+=(Math.abs(du*20/n/n-10)|0)*10;if(s<bw){bw=s;best=q}}
+    return{n,m:best}}
+  // ----- Lesen
+  // Fehler in einem Block ausbessern (Berlekamp-Massey, Forney); false, wenn es zu viele sind
+  function heilen(b,e){const S=[];let ok=true;for(let i=0;i<e;i++){let s=0;for(const q of b)s=mal(s,EX[i])^q;S.push(s);if(s)ok=false}if(ok)return true;
+    let C=[1],V=[1],L=0,m=1,bb=1;for(let i=0;i<e;i++){let d=S[i];for(let j=1;j<=L;j++)d^=mal(C[j]||0,S[i-j]);if(!d){m++;continue}const T=C.slice(),f=mal(d,EX[255-LO[bb]]);for(let j=0;j<V.length;j++)C[j+m]=(C[j+m]||0)^mal(f,V[j]);if(2*L<=i){L=i+1-L;V=T;bb=d;m=1}else m++}
+    if(L*2>e)return false;const n=b.length,O=[];for(let i=0;i<e;i++){let s=0;for(let j=0;j<=Math.min(i,L);j++)s^=mal(C[j]||0,S[i-j]);O.push(s)}let z=0;
+    for(let i=0;i<n;i++){const X_=i,xi=EX[(255-X_)%255];let s=0;for(let j=L;j>=0;j--)s=mal(s,xi)^(C[j]||0);if(s)continue;let o=0,a=0;for(let j=e-1;j>=0;j--)o=mal(o,xi)^O[j];for(let j=1;j<=L;j+=2)a^=mal(C[j]||0,EX[(255-X_)*(j-1)%255]);if(!a)return false;b[n-1-i]^=mal(EX[X_%255],mal(o,EX[255-LO[a]]));z++}
+    if(z!==L)return false;for(let i=0;i<e;i++){let s=0;for(const q of b)s=mal(s,EX[i])^q;if(s)return false}return true}
+  function entziffern(q,n){const v=(n-17)/4;let mk=-1,bd=4;for(const O of formOrte(n)){let F=0;O.forEach(([x,y],i)=>F|=q[y*n+x]<<i);for(let k=0;k<8;k++){let d=0;for(let z=F^formBits(k);z;z&=z-1)d++;if(d<bd){bd=d;mk=k}}}if(mk<0)return null;
+    const{w,alle}=fest(v),A=new Uint8Array(alle);for(let i=0;i<alle*8;i++){const z=w[i];if(q[z]^(MASKE[mk](z%n,z/n|0)?0:1))A[i>>3]|=128>>(i&7)}
+    const T=teile(v),L=T.map(()=>[]);let o=0;for(let i=0;i<=T.at(-1);i++)T.forEach((k,j)=>{if(i<k)L[j].push(A[o++])});for(let i=0;i<ECK[v];i++)for(const b of L)b.push(A[o++]);for(const b of L)if(!heilen(b,ECK[v]))return null;
+    const D=L.flatMap((b,i)=>b.slice(0,T[i]));let p=0;const lies_=k=>{let r=0;while(k--){r=r<<1|(D[p>>3]>>>(7-(p&7))&1);p++}return r};if(lies_(4)!==4)return null;const len=lies_(v>9?16:8);if(p+len*8>D.length*8)return null;return new TextDecoder().decode(Uint8Array.from({length:len},()=>lies_(8)))}
+  // Abbildung Gitter -> Bild aus vier Punktpaaren
+  function abbild(G,P){const M=[];G.forEach(([x,y],i)=>{const[u,v]=P[i];M.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v])});for(let i=0;i<8;i++){let p=i;for(let r=i;r<8;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];if(Math.abs(M[i][i])<1e-9)return null;for(let r=0;r<8;r++)if(r!==i){const f=M[r][i]/M[i][i];for(let k=i;k<9;k++)M[r][k]-=f*M[i][k]}}const h=M.map((r,i)=>r[8]/r[i]);return(x,y)=>{const d=h[6]*x+h[7]*y+1;return[(h[0]*x+h[1]*y+h[2])/d,(h[3]*x+h[4]*y+h[5])/d]}}
+  // d: RGBA-Bildpunkte einer Aufnahme. Ergebnis: Text oder null
+  function lesen(d,W,H_){const g=new Uint8Array(W*H_),I=new Uint32Array((W+1)*(H_+1)),s=new Uint8Array(W*H_);for(let i=0;i<g.length;i++)g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;
+    for(let y=0;y<H_;y++){let z=0;for(let x=0;x<W;x++){z+=g[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+z}}
+    const r=Math.max(8,Math.min(W,H_)>>4);for(let y=0;y<H_;y++){const a=Math.max(0,y-r),b=Math.min(H_,y+r+1);for(let x=0;x<W;x++){const l=Math.max(0,x-r),q=Math.min(W,x+r+1),m=(I[b*(W+1)+q]-I[a*(W+1)+q]-I[b*(W+1)+l]+I[a*(W+1)+l])/((b-a)*(q-l));s[y*W+x]=g[y*W+x]<m*.93-2?1:0}}
+    const an=(x,y)=>{x|=0;y|=0;return x>=0&&y>=0&&x<W&&y<H_?s[y*W+x]:0};
+    const passt=R=>{const t=R[0]+R[1]+R[2]+R[3]+R[4];if(t<7)return 0;const m=t/7,e=m*.6;return Math.abs(R[0]-m)<e&&Math.abs(R[1]-m)<e&&Math.abs(R[2]-3*m)<e*2.4&&Math.abs(R[3]-m)<e&&Math.abs(R[4]-m)<e?m:0};
+    // von einem dunklen Punkt aus in beide Richtungen messen: Mitte und Breite, falls es eine Ecke ist
+    const quer=(x,y,dx,dy)=>{const R=[0,0,0,0,0];let a=0,b=1;const lauf=(z,c_,k)=>{let l=0;while(an(x+dx*c_*k,y+dy*c_*k)===z&&l<W){l++;c_++}return[l,c_]};let q;[q,a]=lauf(1,0,-1);const mi=q;[R[1],a]=lauf(0,a,-1);[R[0],a]=lauf(1,a,-1);[q,b]=lauf(1,1,1);R[2]=mi+q;[R[3],b]=lauf(0,b,1);[R[4],b]=lauf(1,b,1);const m=passt(R);return m?{m,o:(q-mi+1)/2}:null};
+    const E=[];for(let y=2;y<H_;y+=2){let R=[],von=0;for(let x=1;x<=W;x++)if(x===W||s[y*W+x]!==s[y*W+x-1]){R.push(x-von);if(R.length>5)R.shift();if(R.length===5&&s[y*W+x-1]&&passt(R)){const cx=x-R[4]-R[3]-R[2]/2,v=quer(cx,y,0,1);if(v){const cy=y+v.o,h=quer(cx,cy,1,0);if(h&&Math.abs(h.m-v.m)<v.m*.5){const p=[cx+h.o,cy,(h.m+v.m)/2,1],e=E.find(e=>Math.hypot(e[0]-p[0],e[1]-p[1])<e[2]*3);if(e){const k=e[3];for(let i=0;i<3;i++)e[i]=(e[i]*k+p[i])/(k+1);e[3]++}else E.push(p)}}}von=x}}
+    const F=E.filter(e=>e[3]>1).sort((a,b)=>b[3]-a[3]).slice(0,9),T=[];
+    for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++)for(let k=j+1;k<F.length;k++){const q=[F[i],F[j],F[k]],D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),l=[D(q[1],q[2]),D(q[0],q[2]),D(q[0],q[1])],m=l.indexOf(Math.max(...l)),o=q[m],[a,b]=q.filter((_,i)=>i!==m),s1=D(o,a),s2=D(o,b),mm=(q[0][2]+q[1][2]+q[2][2])/3;if(Math.min(s1,s2)<mm*12)continue;const f=Math.abs(s1-s2)/(s1+s2)+Math.abs(l[m]-Math.hypot(s1,s2))/l[m]+Math.max(...q.map(p=>Math.abs(p[2]-mm)))/mm;if(f<.8){const kr=(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);T.push({f,o,r:kr>0?a:b,u:kr>0?b:a,mm,s:(s1+s2)/2})}}
+    T.sort((a,b)=>a.f-b.f);
+    for(const t of T.slice(0,4)){const v0=Math.round((t.s/t.mm+7-17)/4);for(const v of[v0,v0+1,v0-1,v0+2]){if(v<1||v>MAXV)continue;const n=17+4*v,{o,r,u}=t,k=n-7,ax=[(r[0]-o[0])/k,(r[1]-o[1])/k],ay=[(u[0]-o[0])/k,(u[1]-o[1])/k],af=(x,y)=>[o[0]+ax[0]*x+ay[0]*y,o[1]+ax[1]*x+ay[1]*y];
+        let zs=[[n-3.5,n-3.5,...af(n-7,n-7)]];
+        if(v>1){let bs=0,bp=null;for(let a=-5;a<=5;a+=.34)for(let b=-5;b<=5;b+=.34){let z=0;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){const p=af(n-10+a+x,n-10+b+y);if(an(p[0]+.5,p[1]+.5)===(Math.max(Math.abs(x),Math.abs(y))!==1?1:0))z++}z-=Math.hypot(a,b)*.15;if(z>bs){bs=z;bp=af(n-10+a,n-10+b)}}if(bs>19)zs.unshift([n-6.5,n-6.5,...bp])}
+        for(const z of zs){const h=abbild([[3.5,3.5],[n-3.5,3.5],[3.5,n-3.5],[z[0],z[1]]],[o,r,u,[z[2],z[3]]]);if(!h)continue;const q=new Uint8Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const p=h(x+.5,y+.5);q[y*n+x]=an(p[0]+.5,p[1]+.5)}const e=entziffern(q,n);if(e)return e}}}
+    return null}
+  return{zeichnen,lesen}})();
+
+// ===== ZWEI HANDYS: im selben WLAN gegeneinander =====
+// Die Handys verbinden sich direkt (WebRTC). Kein Server: Die Verbindungsdaten wandern als QR-Code von Bildschirm zu Kamera.
+// Im Kampf gehen nur Knopfdruecke hin und her, beide rechnen denselben Kampf (siehe Kopf von 6_kampf.js).
+const FASSUNG='2.1';                      // beide Handys brauchen dieselbe
+const NETZKNOPF=['l','r','u','d','L','H','K','S1','S2','SU','B'];
+// Eigene Eingabe: merkt sich auch Tipper, die kuerzer sind als ein Takt
+class NetzEingabe extends Eingabe{constructor(i){super(i);this.kurz={}}
+  setz(k,an,q){super.setz(k,an,q);if(this.g[k])this.kurz[k]=1}
+  leer(){super.leer();this.kurz={}}
+  lies(){let m=0;NETZKNOPF.forEach((k,i)=>{if(this.g[k]||this.kurz[k])m|=1<<i});this.kurz={};return m}}
+let NETZ=null;                            // laufende Verbindung oder null
+const DOM_QR=document.createElement('canvas'),DOM_CAM=document.createElement('video');DOM_CAM.muted=true;DOM_CAM.playsInline=true;
+for(const e of[DOM_CAM,DOM_QR]){e.style.cssText='position:fixed;display:none;pointer-events:none;object-fit:cover;image-rendering:pixelated';document.body.insertBefore(e,document.getElementById('dreh'))}
+DOM_CAM.style.imageRendering='auto';
+// Seitenelement genau ueber eine Stelle des Spielbilds legen (Spielpunkte)
+function legeAuf(e,x,y,w,h){const r=schirmRand(),k=r.height/H,s=e.style;s.left=r.left+(x+RA)*k+'px';s.top=r.top+y*k+'px';s.width=w*k+'px';s.height=h*k+'px';s.display='block'}
+
+// ----- Verbindungsdaten klein verpacken: Kennung, Rolle, Fassung, Name, Schluessel, Fingerabdruck, Adressen
+const zu64=a=>btoa(String.fromCharCode(...a)),von64=s=>[...atob(s)].map(z=>z.charCodeAt(0));
+function packe(rolle,sdp){const f=r=>(sdp.match(r)||[])[1]||'',fp=f(/a=fingerprint:sha-256 (\S+)/i).split(':').map(h=>parseInt(h,16));
+  let K=[...sdp.matchAll(/a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/gi)].map(m=>m[1]+'|'+m[2]);const v4=K.filter(k=>/^\d+\.\d+\.\d+\.\d+\|/.test(k)),v6=K.filter(k=>k.includes(':')),mdns=K.filter(k=>k.includes('.local'));K=[...v4.slice(0,4),...mdns.slice(0,2),...(v4.length+mdns.length?[]:v6.slice(0,2))];
+  if(!K.length)throw Error('KEINWLAN');return['STUBE',rolle,FASSUNG,f(/a=ice-ufrag:(\S+)/),f(/a=ice-pwd:(\S+)/),zu64(fp),K.join(',')].join('!')}
+function packeAus(t){const[k,rolle,v,u,p,fp,K]=String(t).split('!');if(k!=='STUBE'||!K)return null;
+  if(!/^[\w+\/]{4,64}$/.test(u)||!/^[\w+\/]{20,128}$/.test(p)||!/^[0-9a-f.:\-|,a-z]+$/i.test(K))return null;let h;try{h=von64(fp)}catch{return null}if(h.length!==32)return null;
+  return{rolle,v,sdp:['v=0','o=- 1 2 IN IP4 127.0.0.1','s=-','t=0 0','a=group:BUNDLE 0','m=application 9 UDP/DTLS/SCTP webrtc-datachannel','c=IN IP4 0.0.0.0','a=ice-ufrag:'+u,'a=ice-pwd:'+p,'a=fingerprint:sha-256 '+h.map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(':'),
+    // Der Gastgeber beginnt die Verschluesselung, sobald er den zweiten Code kennt. So darf das Scannen beliebig dauern
+    'a=setup:'+(rolle==='A'?'actpass':'passive'),'a=mid:0','a=sctp-port:5000','a=max-message-size:262144',...K.split(',').map((q,i)=>{const[a,o]=q.split('|');return`a=candidate:${i+1} 1 udp ${2113937151-i*256} ${a} ${+o} typ host`}),''].join('\r\n')}}
+
+class Netz{
+  constructor(ich){this.ich=ich;this.offen=false;this.aus=false;this.nr=0;this.rtt=30;this.los=null;this.stand=[0,0];this.krampus=STAND.krampus;this.wahl='';this.kampf=null;
+    this.pc=new RTCPeerConnection({iceServers:[]});     // absichtlich leer: kein fremder Dienst
+    this.st=this.pc.createDataChannel('st',{negotiated:true,id:1});                                    // sicher und der Reihe nach
+    this.tk=this.pc.createDataChannel('tk',{negotiated:true,id:2,ordered:false,maxRetransmits:0});     // schnell, darf verloren gehen
+    this.tk.binaryType='arraybuffer';const auf=()=>{if(this.st.readyState==='open'&&this.tk.readyState==='open'&&!this.offen){this.offen=true;this.sag({a:'hallo',v:FASSUNG,k:STAND.krampus?1:0})}};
+    this.st.onopen=this.tk.onopen=auf;this.st.onclose=this.tk.onclose=()=>this.weg();this.st.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}this.hoer(m)};this.tk.onmessage=e=>this.paket(new Uint16Array(e.data));
+    this.pc.onconnectionstatechange=()=>{const s=this.pc.connectionState;if(s==='failed'||s==='closed')this.weg()}}
+  async sammeln(){if(this.pc.iceGatheringState!=='complete')await new Promise(ok=>{const t=setTimeout(ok,2500);this.pc.addEventListener('icegatheringstatechange',()=>{if(this.pc.iceGatheringState==='complete'){clearTimeout(t);ok()}})});return this.pc.localDescription.sdp}
+  async einladen(){await this.pc.setLocalDescription(await this.pc.createOffer());return packe('A',await this.sammeln())}
+  async antworten(p){await this.pc.setRemoteDescription({type:'offer',sdp:p.sdp});const a=await this.pc.createAnswer();a.sdp=a.sdp.replace('a=setup:active','a=setup:passive');await this.pc.setLocalDescription(a);return packe('B',await this.sammeln())}
+  async annehmen(p){await this.pc.setRemoteDescription({type:'answer',sdp:p.sdp})}
+  sag(m){try{if(this.st.readyState==='open')this.st.send(JSON.stringify(m))}catch{}}
+  ende(){if(this.aus)return;this.sag({a:'ende'});this.aus=true;NETZ=null;setTimeout(()=>this.pc.close(),400)}
+  // Verbindung ist weg oder das andere Handy hoert auf
+  weg(grund='DIE VERBINDUNG IST WEG'){if(this.aus)return;const w=this.offen;this.aus=true;if(NETZ===this)NETZ=null;try{this.pc.close()}catch{}
+    if(szene===netzSzene&&!w)netzSzene.fehler('KEINE VERBINDUNG','SIND BEIDE HANDYS IM SELBEN WLAN? GAST-WLAN UND VPN BITTE AUSSCHALTEN.');else{pause=false;allein=true;HIER=EIN;ICH=0;losLassen();zuBl=null;blendeZu(()=>{geh(netzSzene);netzSzene.fehler(grund,'IHR KÖNNT EUCH JEDERZEIT NEU VERBINDEN.')})}}
+  hoer(m){switch(m?.a){
+    case'hallo':if(m.v!==FASSUNG)return this.weg('VERSCHIEDENE FASSUNGEN');this.krampus=STAND.krampus||m.k;this.bereit=1;okPiep();blendeZu(()=>this.zurWahl());break;
+    case'wahl':{const p=this.ich^1;if(WER[m.w]){AUSW.w[p]=m.w;if(m.f&&!AUSW.fertig[p]&&szene===wahlSzene){okPiep();ansage('v_'+WER[m.w])}AUSW.fertig[p]=!!m.f}break}
+    case'los':if(WER[m.w?.[0]]&&WER[m.w?.[1]])this.los=m;break;
+    case'nochmal':if(this.ich===0)this.starte();break;
+    case'neu':this.los={a:'neu'};break;
+    case'pause':if(this.kampf)this.kampf.fremd=!!m.an;break;
+    case's':if(this.kampf&&m.nr===this.nr){this.kampf.dort[m.t]=m.s;this.vergleiche(m.t)}break;
+    case'ende':this.weg('DAS ANDERE HANDY HAT AUFGEHÖRT')}}
+  zurWahl(){ICH=this.ich;this.los=null;this.wahl='';SPIEL={art:'netz',ki:null,leiter:null,n:0,punkte:0};geh(wahlSzene)}
+  // nur der Gastgeber legt fest, womit der Kampf beginnt
+  starte(){if(this.los)return;const m={a:'los',nr:(this.nr+1)&0x7fff,w:[...AUSW.w],saat:Math.random()*2**31|1,zeit:OPT.zeit,geschenke:OPT.geschenke};this.sag(m);this.los=m}
+  // laeuft in jedem Takt, egal welche Szene
+  puls(){if(szene!==netzSzene)DOM_QR.style.display=DOM_CAM.style.display='none';
+    if(szene===wahlSzene){const q=JSON.stringify([AUSW.w[this.ich],AUSW.fertig[this.ich]]);if(q!==this.wahl){this.wahl=q;this.sag({a:'wahl',w:AUSW.w[this.ich],f:AUSW.fertig[this.ich]})}}
+    if(this.los&&!zuBl&&(szene===wahlSzene||szene===endSzene)){const m=this.los;this.los=null;if(m.a==='neu')blendeZu(()=>this.zurWahl());else this.beginne(m)}
+    if(this.kampf)this.sende()}
+  beginne(m){AUSW.w=[...m.w];AUSW.fertig=[true,true];this.nr=m.nr;this.kampf=null;ICH=this.ich;
+    SPIEL={art:'netz',ki:null,leiter:null,n:m.nr&1,punkte:0,opt:{saat:m.saat,zeit:m.zeit,geschenke:m.geschenke},start:()=>this.start(),takt:()=>this.takt(),zeichne:()=>this.zeichne(),tasten:()=>!!this.kampf&&!this.kampf.pause&&!this.kampf.fremd,
+      pause:()=>this.halt(true),vorbei:(s,v)=>{this.stand[s.i]++;blendeZu(()=>geh(endSzene,s,v))}};blendeZu(()=>geh(vsSzene))}
+  // --- Kampf im Gleichtakt. t: naechster Takt, mein/dein: Knopfdruecke je Takt, vor: so viele Takte im Voraus schicke ich
+  start(){for(const e of EIN)e.leer();const E=new NetzEingabe(this.ich);HIER=[E,E];ICH=this.ich;
+    this.kampf={t:0,mein:[],dein:[],bis:0,hatEr:0,vor:klemm(Math.ceil(this.rtt/2/T60)+2,3,8),steht:0,ruck:0,erT:0,erZ:0,hier:{},dort:{},pause:false,fremd:false,sel:0,spart:0}}
+  takt(){allein=true;const k=this.kampf;if(!k||this.aus)return;
+    if(k.pause||k.fremd){k.steht=0;menueTasten(this.L(),k);return}
+    // laeuft dieses Handy voraus, setzt es ab und zu einen Takt aus, damit beide gleich wenig warten
+    if(k.erZ){const er=k.erT+(performance.now()-k.erZ+this.rtt/2)/T60;if(k.t-er>1.5&&++k.spart%8===0)return}
+    while(k.mein.length<=k.t+k.vor)k.mein.push(HIER[0].lies());
+    if(k.dein[k.t]===undefined){k.steht++;if(k.steht===2&&++k.ruck>=6&&k.vor<10){k.vor++;k.ruck=0}return}
+    k.steht=0;if(k.t%600===599)k.ruck=0;
+    for(const i of[0,1]){const m=(i===this.ich?k.mein:k.dein)[k.t];NETZKNOPF.forEach((n,j)=>EIN[i].setz(n,!!(m>>j&1),'netz'))}
+    KA.takt();k.t++;if(k.t%60===0){const s=KA.pruefsumme();k.hier[k.t]=s;this.sag({a:'s',nr:this.nr,t:k.t,s});this.vergleiche(k.t)}}
+  vergleiche(t){const k=this.kampf,a=k.hier[t],b=k.dort[t];if(a===undefined||b===undefined)return;delete k.hier[t];delete k.dort[t];if(a!==b){console.warn('Kampf laeuft auseinander bei Takt',t);this.weg('DIE KÄMPFE LIEFEN AUSEINANDER')}}
+  // Paket: [Kampf, Takt, Uhr, Echo, habe bis, ab Takt, Knopfdruecke ...]. Alles, was noch nicht bestaetigt ist, geht jedes Mal mit
+  sende(){const k=this.kampf;if(this.tk.readyState!=='open'||this.tk.bufferedAmount>4000)return;const ab=k.hatEr,n=Math.min(48,k.mein.length-ab),z=performance.now(),P=new Uint16Array(6+n);P[0]=this.nr;P[1]=k.t;P[2]=z;P[3]=this.echo===undefined?0:this.echo+(z-this.echoZ);P[4]=k.bis;P[5]=ab;for(let i=0;i<n;i++)P[6+i]=k.mein[ab+i];try{this.tk.send(P)}catch{}}
+  paket(P){const k=this.kampf,z=performance.now();if(P.length<6||!k||P[0]!==this.nr)return;this.echo=P[2];this.echoZ=z;if(P[3]){const r=(z-P[3])&0xffff;if(r<2000)this.rtt+=(r-this.rtt)*.05}
+    if(P[1]>=k.erT){k.erT=P[1];k.erZ=z}if(P[4]>k.hatEr&&P[4]<=k.mein.length)k.hatEr=P[4];for(let i=6;i<P.length;i++)k.dein[P[5]+i-6]??=P[i];while(k.dein[k.bis]!==undefined)k.bis++}
+  halt(an){const k=this.kampf;if(!k||k.pause===an)return;k.pause=an;k.sel=0;MENU.length=0;HIER[0].leer();this.sag({a:'pause',an})}
+  schluss(){this.ende();zurueckTitel()}
+  L(){const k=this.kampf,R=[];if(k.pause)R.push({t:'WEITER',tu:()=>this.halt(false)});R.push({t:'AUFHÖREN',tu:()=>this.schluss()});return R}
+  zeichne(){const k=this.kampf;if(!k||this.aus)return;const f=KA.F[this.ich];
+    if((KA.phase==='intro'||KA.phase==='kampf'&&KA.zt<150)&&!f.weg){const x=klemm(f.x-KA.kx,20,B-20),y=BODEN-f.y-KA.ky-128+Math.sin(takt*.15)*2;text('DU',x,y,{m:1,r:2,f:'#ffd440'});c.fillStyle='#ffd440';for(let i=0;i<5;i++)c.fillRect(Math.round(x)-5+i,Math.round(y)+11+i,10-2*i,1)}
+    if(k.pause||k.fremd){KNOPF=[];kasten(0,0,B,H,'rgba(10,4,26,.72)');ex('pause',B/2,66);if(!k.pause)text('DAS ANDERE HANDY MACHT PAUSE',B/2,98,{m:1,f:'#ffe8b0'});const L=this.L();k.sel=Math.min(k.sel,L.length-1);menueListe(L,B/2,124,k,k.sel,{ab:27})}
+    else if(k.steht>40){kasten(B/2-120,96,240,k.steht>240?52:24,'rgba(12,6,26,.85)');text('WARTE AUF DAS ANDERE HANDY'+'.'.repeat((takt/20|0)%4),B/2,104,{m:1,f:'#ffe8b0'});if(k.steht>240)menueListe([{t:'AUFHÖREN',tu:()=>this.schluss()}],B/2,128,k,0)}}
+}
+
+// ----- Verbinden: erstellen oder beitreten, zwei Codes scannen
+const netzSzene={
+  neu(){this.art='start';this.sel=0;this.meld='';this.lauf=(this.lauf||0)+1;this.kameraAus();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}},
+  zurueck(){this.kameraAus();if(NETZ)NETZ.ende();if(this.art==='start')geh(zweiSzene);else this.neu()},
+  fehler(t,u){this.kameraAus();this.art='fehler';this.titel=t;this.unter=u;this.sel=0;neinPiep()},
+  async kameraAn(){const l=this.lauf;if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){this.fehler('DAS GEHT HIER NICHT','BITTE DAS SPIEL IN CHROME ÖFFNEN.');return false}
+    try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});if(l!==this.lauf||szene!==netzSzene){s.getTracks().forEach(t=>t.stop());return false}this.strom=s;DOM_CAM.srcObject=s;await DOM_CAM.play().catch(()=>{});return true}
+    catch(e){if(l===this.lauf&&szene===netzSzene)e.name==='NotAllowedError'?this.fehler('DIE KAMERA IST GESPERRT','IN CHROME BEI DEN WEBSITE-EINSTELLUNGEN DIE KAMERA ERLAUBEN, DANN NOCH EINMAL.'):this.fehler('KEINE KAMERA GEFUNDEN','VIELLEICHT NUTZT SIE GERADE EINE ANDERE APP.');return false}},
+  kameraAus(){this.strom?.getTracks().forEach(t=>t.stop());this.strom=null;DOM_CAM.srcObject=null;DOM_CAM.style.display=DOM_QR.style.display='none'},
+  zeig(t){const q=QR.zeichnen(t),n=q.n+8,k=8;DOM_QR.width=DOM_QR.height=n*k;const x=DOM_QR.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n*k,n*k);x.fillStyle='#000';for(let i=0;i<q.m.length;i++)if(q.m[i])x.fillRect((i%q.n+4)*k,((i/q.n|0)+4)*k,k,k)},
+  async tu(f){const l=this.lauf;try{await f(()=>l===this.lauf&&szene===netzSzene&&this.art!=='fehler')}catch(e){console.warn('Verbinden:',e.message);if(l===this.lauf&&szene===netzSzene){if(NETZ)NETZ.ende();e.message==='KEINWLAN'?this.fehler('KEIN WLAN GEFUNDEN','BITTE BEIDE HANDYS MIT DEMSELBEN WLAN VERBINDEN.'):this.fehler('DAS HAT NICHT GEKLAPPT','BITTE NOCH EINMAL VERSUCHEN.')}}},
+  // Gastgeber: Kamera kurz erlauben lassen (erst dann nennt der Browser die WLAN-Adresse), Code zeigen, zweiten Code scannen
+  erstellen(){this.art='warten';this.tu(async da=>{if(!await this.kameraAn()||!da())return;this.kameraAus();const N=NETZ=new Netz(0),t=await N.einladen();if(!da()||NETZ!==N)return;this.zeig(t);this.art='zeig1'})},
+  scan2(){this.art='warten';this.tu(async da=>{if(!await this.kameraAn()||!da())return;this.art='scan2';const p=await this.suche('B',da);if(!p)return;this.kameraAus();this.art='verbinde';this.seit=takt;await NETZ.annehmen(p)})},
+  beitreten(){this.art='warten';this.tu(async da=>{if(!await this.kameraAn()||!da())return;this.art='scan1';const p=await this.suche('A',da);if(!p)return;this.kameraAus();this.art='warten';const N=NETZ=new Netz(1),t=await N.antworten(p);if(!da()||NETZ!==N)return;this.zeig(t);this.art='zeig2'})},
+  // Kamerabilder absuchen: erst der Leser des Handys, falls vorhanden, abwechselnd mit dem eigenen
+  async suche(rolle,da){let det=null;try{if(window.BarcodeDetector&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))det=new BarcodeDetector({formats:['qr_code']})}catch{}
+    const k=leinwand(8,8),x=k.getContext('2d',{willReadFrequently:true});this.meld='';
+    for(let i=0;da();i++){await new Promise(ok=>setTimeout(ok,90));const v=DOM_CAM,w=v.videoWidth,h=v.videoHeight;if(!w||!da())continue;let t=null;
+      if(det&&i%2===0)try{t=(await Promise.race([det.detect(v),new Promise((_,no)=>setTimeout(()=>no(Error('langsam')),1500))]))[0]?.rawValue}catch{det=null}
+      else{const s=Math.min(w,h),z=Math.min(640,s);if(k.width!==z)k.width=k.height=z;x.drawImage(v,(w-s)/2,(h-s)/2,s,s,0,0,z,z);t=QR.lesen(x.getImageData(0,0,z,z).data,z,z)}
+      if(!t||!da())continue;const p=packeAus(t);if(!p)this.meld='DAS IST KEIN STUBENKAMPF-CODE';else if(p.v!==FASSUNG)throw this.fehler('VERSCHIEDENE FASSUNGEN','AUF BEIDEN HANDYS DAS SPIEL SCHLIESSEN UND NEU ÖFFNEN.'),Error('Fassung');else if(p.rolle!==rolle)this.meld=rolle==='A'?'EINER VON EUCH MUSS SPIEL ERSTELLEN TIPPEN':'ERST MUSS DAS ANDERE HANDY SCANNEN';else{okPiep();ruettel(60);return p}}
+    return null},
+  L(){return this.art==='start'?[{t:'SPIEL ERSTELLEN',tu:()=>this.erstellen()},{t:'BEITRETEN',tu:()=>this.beitreten()}]:this.art==='fehler'?[{t:'NOCH EINMAL',tu:()=>this.neu()},{t:'HAUPTMENÜ',tu:zurueckTitel}]:this.art==='zeig1'?[{t:'WEITER',tu:()=>this.scan2()}]:[]},
+  takt(){arenaTakt();const L=this.L();if(L.length)menueTasten(L,this,()=>this.zurueck());else while(MENU.length)if(MENU.shift().b==='zu'){this.zurueck();break}
+    if(this.art==='verbinde'&&takt-this.seit>1200&&NETZ&&!NETZ.offen)NETZ.weg()},
+  zeichne(){hinter(.7);const a=this.art,T=(t,x,y,o)=>umbruch(t,o?.b||190).forEach((z,i)=>text(z,x,y+i*13,{m:1,f:'#e8d8c0',...o}));
+    if(a!=='zeig1'&&a!=='zeig2')DOM_QR.style.display='none';if(a!=='scan1'&&a!=='scan2')DOM_CAM.style.display='none';
+    if(a==='start'){text('ZWEI HANDYS',B/2,40,{m:1,r:2,f:'#ffd440'});T('BEIDE HANDYS MÜSSEN IM SELBEN WLAN SEIN. EINER ERSTELLT DAS SPIEL, DER ANDERE TRITT BEI.',B/2,66,{b:360});menueListe(this.L(),B/2,124,this,this.sel,{ab:32});T('DIE KAMERA LIEST NUR DIE BEIDEN CODES. IHR BILD BLEIBT AUF DEM HANDY.',B/2,204,{b:360,f:'#c8b8a8'});zurueckKnopf(()=>this.zurueck());return}
+    if(a==='fehler'){text(this.titel,B/2,72,{m:1,r:2,f:'#ff8070'});T(this.unter,B/2,98,{b:360});menueListe(this.L(),B/2,156,this,this.sel,{ab:32});return}
+    if(a==='warten'){text('EINEN MOMENT'+'.'.repeat((takt/20|0)%4),B/2,124,{m:1,r:2,f:'#ffe8b0'});T('FALLS DAS HANDY FRAGT: KAMERA ERLAUBEN.',B/2,146,{b:360});zurueckKnopf(()=>this.zurueck());return}
+    if(a==='verbinde'){text('VERBINDE'+'.'.repeat((takt/20|0)%4),B/2,124,{m:1,r:2,f:'#ffe8b0'});zurueckKnopf(()=>this.zurueck());return}
+    // links Code oder Kamera, rechts die Erklaerung
+    const e=a[0]==='z'?DOM_QR:DOM_CAM,x=374;kasten(24,14,244,244,'#0c0610');kasten(25,15,242,242,'#f8d040');kasten(26,16,240,240,a[0]==='z'?'#fff':'#0c0610');legeAuf(e,26,16,240,240);
+    text(a==='zeig1'||a==='scan1'?'SCHRITT 1 VON 2':'SCHRITT 2 VON 2',x,46,{m:1,r:2,f:'#ffd440'});
+    T({zeig1:'DAS ANDERE HANDY TIPPT AUF BEITRETEN UND SCANNT DIESEN CODE. DANN ZEIGT ES SELBST EINEN CODE.',scan1:'HALTE DIE KAMERA AUF DEN CODE DES ANDEREN HANDYS.',zeig2:'JETZT TIPPT DAS ANDERE HANDY AUF WEITER UND SCANNT DIESEN CODE. DANN GEHT ES LOS.',scan2:'HALTE DIE KAMERA AUF DEN CODE DES ANDEREN HANDYS.'}[a],x,70);
+    if(a==='zeig1')menueListe(this.L(),x,190,this,0,{ab:32});if(a[0]==='s')T(this.meld||'SO NAH, DASS DER CODE DAS BILD FAST FÜLLT.',x,140,{f:this.meld&&takt%30<20?'#ff8070':'#c8b8a8'});
+    // Zurueck liegt hier rechts oben, links ist der Code
+    text('ABBRECHEN',x,236,{m:1,f:'#ffb060'});KNOPF.push({x:x-80,y:226,w:160,h:30,tu:()=>{neinPiep();this.zurueck()}})}};
+// Auswahl am Handy: zwei Handys oder Gamepads an diesem hier
+const zweiSzene={sel:0,neu(){this.sel=0},L(){return[{t:'ZWEI HANDYS',i:'JEDER SPIELT AM EIGENEN HANDY. BEIDE IM SELBEN WLAN.',tu:()=>geh(netzSzene)},{t:'EIN GERÄT',i:'ZU ZWEIT AN DIESEM GERÄT, MIT GAMEPAD.',tu:()=>titelSzene.zuZweit()}]},
+  takt(){arenaTakt();menueTasten(this.L(),this,zurueckTitel)},zeichne(){hinter();text('WIE WOLLT IHR SPIELEN?',B/2,70,{m:1,r:2,f:'#ffd440'});menueListe(this.L(),B/2,110,this,this.sel,{ab:32});if(titelSzene.hinweis>takt)text('DAFÜR BRAUCHT IHR EIN GAMEPAD.',B/2,206,{m:1,f:'#ff8070'});else umbruch(this.L()[this.sel].i,340).forEach((t,i)=>text(t,B/2,200+i*13,{m:1,f:'#c8b8a8'}));zurueckKnopf(zurueckTitel)}};
+addEventListener('pagehide',()=>{if(NETZ&&NETZ.offen){NETZ.sag({a:'ende'})}});
 
 // ===== START UND BILDSCHIRM =====
 // Das fertige Spielbild (bild) wird scharf vergroessert. Mit WebGL kommen Leuchten und Roehrenzeilen dazu;
@@ -923,7 +1124,7 @@ function raender(){if(!RA)return;if(!vorhang||vorhang.width!==RA){vorhang=leinwa
   c.drawImage(vorhang,-RA,0);c.save();c.translate(B+RA,0);c.scale(-1,1);c.drawImage(vorhang,0,0);c.restore()}
 
 let letzt=0,rest=0;const T60=1000/60;
-function einTakt(){takt++;szene.takt();if(zuBl){const z=zuBl;z.t++;if(z.t===14)z.f();if(z.t>=28&&zuBl===z)zuBl=null}}
+function einTakt(){takt++;szene.takt();if(NETZ)NETZ.puls();if(zuBl){const z=zuBl;z.t++;if(z.t===14)z.f();if(z.t>=28&&zuBl===z)zuBl=null}}
 let NACH=[];                              // was auch ueber den Vorhang ragen darf, wird zuletzt gemalt
 function malAlles(){KNOPF=[];NACH=[];c.setTransform(1,0,0,1,RA,0);c.save();c.beginPath();c.rect(0,0,B,H);c.clip();szene.zeichne();
   if(zuBl){const q=zuBl.t<14?zuBl.t/14:1-(zuBl.t-14)/14,z=16;c.fillStyle='#08040e';for(let i=0;i<B/z;i++)for(let j=0;j<H/z;j++){const s=klemm(q*1.6-(i+j)/(B/z+H/z)*.6,0,1)*z;if(s>0)c.fillRect(i*z+(z-s)/2,j*z+(z-s)/2,Math.ceil(s),Math.ceil(s))}}

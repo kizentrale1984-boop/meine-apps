@@ -6,7 +6,7 @@
 
 ## Bedienung
 
-**Handy:** quer halten. Links der Steuerkreis, rechts die Knöpfe, Pause mit einem Tipp auf die Uhr. Zu zweit geht es am Handy nur mit Gamepad.
+**Handy:** quer halten. Links der Steuerkreis, rechts die Knöpfe, Pause mit einem Tipp auf die Uhr. Zu zweit: jeder am eigenen Handy (siehe „Zwei Handys“) oder mit Gamepads an einem Handy.
 
 **PC:**
 
@@ -47,9 +47,21 @@ P oder Esc: Pause. V: Vollbild. Grün umrandete Knöpfe heißen: Der Angriff rei
 - **Turnier:** fünf Gegner, zwei Bonusrunden, dann der Krampus. Drei Stärken. Der Stand wird nach jedem Sieg gespeichert.
 - **Dauerkampf:** ein Leben, endlos Gegner.
 - **Übungsraum:** Die Puppe steht, blockt, springt oder kämpft. Umstellen im Pausenmenü.
-- **2 Spieler:** am PC oder mit Gamepads.
+- **2 Spieler:** am PC, mit Gamepads oder auf zwei Handys.
+
+## Zwei Handys
+
+1. Auf beiden Handys: 2 SPIELER, dann ZWEI HANDYS. Kamera erlauben.
+2. Handy 1 tippt SPIEL ERSTELLEN, Handy 2 tippt BEITRETEN und scannt den Code von Handy 1.
+3. Handy 1 tippt WEITER und scannt den Code von Handy 2. Danach wählt jeder seine Figur.
+
+- Die Handys sprechen direkt miteinander. Kein Server, kein fremder Dienst. Die Codes enthalten die WLAN-Adresse und einen Einmal-Schlüssel, das Kamerabild bleibt auf dem Handy.
+- Gebraucht wird Chrome und auf beiden dieselbe Fassung. Gast-WLAN und VPN verhindern die Verbindung oft.
+- Hat einer den Krampus freigespielt, dürfen ihn in diesem Modus beide wählen. Runde und Geschenke richten sich nach den Optionen von Handy 1.
 
 ## Stand
+
+Version 2.1 (26.12.2026): Modus „Zwei Handys“ im selben WLAN. Bisher nur mit zwei simulierten Handys geprüft.
 
 Version 2.0 (26.12.2026): acht Figuren, Superangriffe, Turnier mit Endgegner, Bonusrunde, Dauerkampf, Übungsraum, Bestenliste, Tageszeiten und Lichteffekte. Läuft nach dem ersten Öffnen auch ohne Internet. Ruckelt es auf einem älteren Handy: Optionen, Lichteffekte aus.
 

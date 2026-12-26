@@ -1,7 +1,7 @@
 // Offline-Modus: holt immer zuerst die neueste Fassung und nimmt ohne Internet die gespeicherte.
 // Alle Apps in diesem Repository teilen sich den Speicher des Browsers.
 // Deshalb räumt diese Datei nur Speicher auf, deren Name mit "stubenkampf-" beginnt.
-const CACHE = "stubenkampf-v2";
+const CACHE = "stubenkampf-v3";
 const FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png", "icon-180.png"];
 
 self.addEventListener("install", e => {
