@@ -1,6 +1,6 @@
 # Stubenkampf
 
-2D-Kampfspiel in Pixel-Art im Stil der Spielhallen der frühen 90er. Vier eigene Figuren kämpfen in einer weihnachtlichen Stube.
+2D-Kampfspiel in Pixel-Art im Stil der Spielhallen der frühen 90er. Acht eigene Figuren kämpfen in einer weihnachtlichen Stube.
 
 **Spielen:** https://kizentrale1984-boop.github.io/meine-apps/stubenkampf/
 
@@ -16,36 +16,51 @@
 | Springen, Ducken | W, S | Pfeil hoch, runter |
 | Leichter Schlag, schwerer Schlag, Tritt | F, G, H | 1, 2, 3 |
 | Spezial 1, Spezial 2 | R, T | 4, 5 |
+| Superangriff | Z | 6 |
 | Block | Leertaste | 0 oder rechte Umschalttaste |
 
 P oder Esc: Pause. V: Vollbild. Grün umrandete Knöpfe heißen: Der Angriff reicht bis zum Gegner.
 
+- **Superangriff:** geht, sobald der blaue Balken unter dem Leben voll ist.
+- **Nachsetzen:** leicht, schwer, Spezial, Super schnell hintereinander, wenn der Schlag trifft.
 - **Werfen:** ganz nah heran, Laufrichtung plus schwerer Schlag. Geht durch den Block.
-- **Nachsetzen:** leicht, schwer, Spezial schnell hintereinander, wenn der Schlag trifft.
+- **Sprint:** zweimal kurz nach vorn. Zweimal zurück gibt einen Satz nach hinten.
 - **Unten durch:** Fußfeger und Brunos Beben nur geduckt blocken. Sprungangriffe nur im Stehen blocken.
-- **Gamepad:** Stick bewegen, X leicht, Y schwer, A Tritt, B Spezial 1, RB Spezial 2, LB/LT/RT Block.
+- **Geschenke:** Herz = Leben, Stern = Kraft, Punsch = kurze Zeit stärker. In den Optionen abschaltbar.
+- **Gamepad:** Stick bewegen, X leicht, Y schwer, A Tritt, B Spezial 1, RB Spezial 2, RT Super, LB/LT Block.
 
 ## Figuren
 
-| Figur | Stil | Spezial 1 | Spezial 2 |
-|---|---|---|---|
-| Raik | Straßenboxer | Glutball | Kometenstoß |
-| Mina | Taekwondo | Blitzsichel | Donnerdreher |
-| Bruno | Schmied und Ringer | Erdbeben | Rammbock |
-| Bao | Mönch der Jadehand | Jadekugel | Kranichflug |
+| Figur | Stil | Spezial 1 | Spezial 2 | Super |
+|---|---|---|---|---|
+| Raik | Straßenboxer | Glutball | Kometenstoß | Supernova |
+| Mina | Taekwondo | Blitzsichel | Donnerdreher | Gewittersturm |
+| Bruno | Schmied und Ringer | Erdbeben | Rammbock | Ambosshammer |
+| Bao | Mönch der Jadehand | Jadekugel | Kranichflug | Jadedrache |
+| Erna | Oma mit Nudelholz | Wollknäuel | Nudelholz-Wirbel | Kaffeekränzchen |
+| Hugo | Küchenroboter | Toastschuss | Staubsauger | Kurzschluss |
+| Nia | Capoeira | Kokosnuss | Radschlag | Wirbelsturm |
+| Krampus | Endgegner, wählbar nach dem ersten Sieg | Höllenkohle | Krampussprung | Krampusnacht |
+
+## Spielarten
+
+- **Turnier:** fünf Gegner, zwei Bonusrunden, dann der Krampus. Drei Stärken. Der Stand wird nach jedem Sieg gespeichert.
+- **Dauerkampf:** ein Leben, endlos Gegner.
+- **Übungsraum:** Die Puppe steht, blockt, springt oder kämpft. Umstellen im Pausenmenü.
+- **2 Spieler:** am PC oder mit Gamepads.
 
 ## Stand
 
-Version 1.0 (26.12.2026): 1 Spieler mit vier Kämpfen in drei Stärken, 2 Spieler am PC oder mit Gamepads. Läuft nach dem ersten Öffnen auch ohne Internet.
+Version 2.0 (26.12.2026): acht Figuren, Superangriffe, Turnier mit Endgegner, Bonusrunde, Dauerkampf, Übungsraum, Bestenliste, Tageszeiten und Lichteffekte. Läuft nach dem ersten Öffnen auch ohne Internet. Ruckelt es auf einem älteren Handy: Optionen, Lichteffekte aus.
 
 ## Technik
 
-- `index.html` enthält das ganze Spiel samt Bildern und Klängen. Keine fremden Bibliotheken.
+- `index.html` enthält das ganze Spiel samt Bildern und Klängen (rund 7 MB). Keine fremden Bibliotheken.
 - `sw.js` ist der Offline-Modus, `manifest.webmanifest` und die Symbole braucht die Installation.
-- Einstellungen bleiben nur auf dem Gerät. Keine Werbung, kein Tracking.
+- Einstellungen, Turnierstand und Bestenliste bleiben nur auf dem Gerät. Keine Werbung, kein Tracking.
 
 ## Herkunft
 
 - Treffer, Stürze und Kampfschreie: freie Aufnahmen (CC0, ein Teil unter ZLIB) von OpenGameArt und Kenney: wet towel sounds von Iwan Gabovitch (qubodup), 37 hits/punches von Independent.nu, Male Grunt/Yelling sounds von HaelDB, Voice Packs von wolfwoot und cicifyre, Impact Sounds von Kenney
-- Ansager: mit espeak-ng erzeugt. Musik, Effektklänge und alle Bilder: für dieses Spiel gemacht
+- Ansager: mit espeak-ng erzeugt. Musik, übrige Klänge und alle Bilder: für dieses Spiel gemacht
 - Schriften: Press Start 2P, Silkscreen, Archivo Black (SIL Open Font License 1.1)
