@@ -1,6 +1,6 @@
 # Stubenkampf
 
-2D-Kampfspiel in Pixel-Art im Stil der Spielhallen der frühen 90er. Acht eigene Figuren kämpfen in einer weihnachtlichen Stube.
+2D-Kampfspiel in Pixel-Art im Stil der Spielhallen der frühen 90er. Acht eigene Figuren kämpfen in einer weihnachtlichen Stube oder auf dem Frühstückstisch.
 
 **Spielen:** https://kizentrale1984-boop.github.io/meine-apps/stubenkampf/
 
@@ -49,17 +49,25 @@ P oder Esc: Pause. V: Vollbild. Grün umrandete Knöpfe heißen: Der Angriff rei
 - **Übungsraum:** Die Puppe steht, blockt, springt oder kämpft. Umstellen im Pausenmenü.
 - **2 Spieler:** am PC, mit Gamepads oder auf zwei Handys.
 
+## Arenen
+
+- **Wohnzimmer:** Tag, Abend und Nacht, mit Katze und Weihnachtsbaum.
+- **Frühstückstisch:** Die Figuren kämpfen winzig klein vor Eiern, Trauben, Schinken und Käse. Morgensonne, Mittag und Kerzenschein. Bei harten Treffern wackeln die Eier, Trauben kullern, die Mühle streut Pfeffer und der Kaffee schwappt.
+- **Auswahl:** nach der Figurenwahl, auch „Immer im Wechsel“. Im Turnier wechseln sich die Arenen ab, der Krampus wartet im Wohnzimmer. Bei „Zwei Handys“ wählt Handy 1.
+
 ## Zwei Handys
 
 1. Auf beiden Handys: 2 SPIELER, dann ZWEI HANDYS. Kamera erlauben.
 2. Handy 1 tippt SPIEL ERSTELLEN, Handy 2 tippt BEITRETEN und scannt den Code von Handy 1.
-3. Handy 1 tippt WEITER und scannt den Code von Handy 2. Danach wählt jeder seine Figur.
+3. Handy 1 tippt WEITER und scannt den Code von Handy 2. Danach wählt jeder seine Figur und Handy 1 die Arena.
 
 - Die Handys sprechen direkt miteinander. Kein Server, kein fremder Dienst. Die Codes enthalten die WLAN-Adresse und einen Einmal-Schlüssel, das Kamerabild bleibt auf dem Handy.
 - Gebraucht wird Chrome und auf beiden dieselbe Fassung. Gast-WLAN und VPN verhindern die Verbindung oft.
 - Hat einer den Krampus freigespielt, dürfen ihn in diesem Modus beide wählen. Runde und Geschenke richten sich nach den Optionen von Handy 1.
 
 ## Stand
+
+Version 2.2 (27.12.2026): neue Arena „Frühstückstisch“ und Ortswahl. Bisher nur im simulierten Browser geprüft.
 
 Version 2.1 (26.12.2026): Modus „Zwei Handys“ im selben WLAN. Bisher nur mit zwei simulierten Handys geprüft.
 
