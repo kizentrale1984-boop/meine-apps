@@ -55,6 +55,16 @@ P oder Esc: Pause. V: Vollbild. Grün umrandete Knöpfe heißen: Der Angriff rei
 - **Frühstückstisch:** Die Figuren kämpfen winzig klein vor Eiern, Trauben, Schinken und Käse. Morgensonne, Mittag und Kerzenschein. Bei harten Treffern wackeln die Eier, Trauben kullern, die Mühle streut Pfeffer und der Kaffee schwappt.
 - **Auswahl:** nach der Figurenwahl, auch „Immer im Wechsel“. Im Turnier wechseln sich die Arenen ab, der Krampus wartet im Wohnzimmer. Bei „Zwei Handys“ wählt Handy 1.
 
+## Familienturnier
+
+Eigener Punkt im Hauptmenü. Alle anderen Spielarten bleiben davon unberührt, auch das Spielen allein.
+
+- **2, 3 oder 4 Spieler** mit Namen. Zu zweit wird es eine Serie von Kämpfen, sonst kämpft jeder gegen jeden.
+- Das Spiel plant die Kämpfe, führt die Tabelle und sagt, wer welches Handy bekommt. Bei gleich vielen Siegen zählt das übrige Leben.
+- **Mit zwei Handys:** Handy 1 richtet das Turnier ein und tippt HANDY 2 VERBINDEN. Auf Handy 2: FAMILIENTURNIER, dann MITSPIELEN ALS HANDY 2.
+- **Am PC:** an einer Tastatur oder mit Gamepads.
+- Der Stand wird nach jedem Kampf auf Handy 1 gespeichert. Namen und Stand bleiben auf euren Geräten.
+
 ## Zwei Handys
 
 1. Auf beiden Handys: 2 SPIELER, dann ZWEI HANDYS. Kamera erlauben.
@@ -66,6 +76,8 @@ P oder Esc: Pause. V: Vollbild. Grün umrandete Knöpfe heißen: Der Angriff rei
 - Hat einer den Krampus freigespielt, dürfen ihn in diesem Modus beide wählen. Runde und Geschenke richten sich nach den Optionen von Handy 1.
 
 ## Stand
+
+Version 2.3 (27.12.2026): Familienturnier. Behoben: Das Spiel konnte einfrieren, wenn ein Musikstück mehrfach zugleich geladen wurde. „Zwei Handys“ (2.1) ist auf echten Handys ausprobiert, das Turnier bisher nur im simulierten Browser.
 
 Version 2.2 (27.12.2026): neue Arena „Frühstückstisch“ und Ortswahl. Bisher nur im simulierten Browser geprüft.
 
