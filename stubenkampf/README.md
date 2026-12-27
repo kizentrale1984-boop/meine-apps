@@ -70,6 +70,16 @@ Eigener Punkt im Hauptmenü. Alle anderen Spielarten bleiben davon unberührt, a
 - **Am PC:** an einer Tastatur oder mit Gamepads.
 - Der Stand wird nach jedem Kampf auf Handy 1 gespeichert. Namen und Stand bleiben auf euren Geräten.
 
+### Finale gegen den Riesen-Krampus
+
+Nach der Siegerehrung: ZUM FINALE. Alle kämpfen gemeinsam, zwei stehen auf dem Tisch, die anderen sitzen auf der Bank.
+
+- **Ausweichen:** Ein Schatten und ein Pfeil zeigen, wo Pranke oder Pfeffermühle landen. Wird der Pfeil rot, steht das Ziel fest: weglaufen. Über Zunge und Druckwelle springen. Vor dem Feuer auf die andere Seite laufen. Blocken hilft gegen alles, im Finale nur mit dem Blockknopf.
+- **Treffen:** Pranke, Mühle und Zunge sind verwundbar, solange sie auf dem Tisch liegen. Nach genug Treffern sinkt der Kopf herab, dort zählt es doppelt. Ein Superangriff holt den Kopf sofort herunter.
+- **Wechsel:** nach jedem der drei Abschnitte und wenn jemand k. o. geht. Das Spiel hält an und zeigt, wer welches Handy bekommt. Es geht weiter, wenn beide einen Angriffsknopf drücken.
+- **Bank:** Wer dort sitzt, erholt sich langsam. Wer k. o. war, kommt im nächsten Abschnitt mit halbem Leben wieder. Zu zweit gibt es keine Bank, dafür nach jedem Abschnitt etwas Leben zurück.
+- **Drei Stärken.** Nach einer Niederlage wird der nächste Versuch etwas leichter.
+
 ## Zwei Handys
 
 1. Auf beiden Handys: 2 SPIELER, dann ZWEI HANDYS. Kamera erlauben.
@@ -81,6 +91,8 @@ Eigener Punkt im Hauptmenü. Alle anderen Spielarten bleiben davon unberührt, a
 - Hat einer den Krampus freigespielt, dürfen ihn in diesem Modus beide wählen. Runde und Geschenke richten sich nach den Optionen von Handy 1.
 
 ## Stand
+
+Version 2.5 (27.12.2026): Finale des Familienturniers gegen den Riesen-Krampus. Bisher nur im simulierten Browser geprüft, auch mit zwei verbundenen Geräten. Beide Handys brauchen dieselbe Fassung.
 
 Version 2.4 (27.12.2026): zwei neue Figuren, Elias und Melena, drei neue Arenen und ein neuer Siegestanz für Nia. Nach dem letzten Rundensieg tanzt sie sechs Sekunden zur Siegesmusik. Bisher nur im simulierten Browser geprüft, auch „Zwei Handys“ und Familienturnier.
 
