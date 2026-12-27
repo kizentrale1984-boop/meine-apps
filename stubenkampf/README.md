@@ -1,6 +1,6 @@
 # Stubenkampf
 
-2D-Kampfspiel in Pixel-Art im Stil der Spielhallen der frühen 90er. Acht eigene Figuren kämpfen in einer weihnachtlichen Stube oder auf dem Frühstückstisch.
+2D-Kampfspiel in Pixel-Art im Stil der Spielhallen der frühen 90er. Zehn eigene Figuren kämpfen in fünf Arenen: in der weihnachtlichen Stube, auf dem Frühstückstisch, am Eierbüdchen, vor der Haustür und am Parktor.
 
 **Spielen:** https://kizentrale1984-boop.github.io/meine-apps/stubenkampf/
 
@@ -40,11 +40,13 @@ P oder Esc: Pause. V: Vollbild. Grün umrandete Knöpfe heißen: Der Angriff rei
 | Erna | Oma mit Nudelholz | Wollknäuel | Nudelholz-Wirbel | Kaffeekränzchen |
 | Hugo | Küchenroboter | Toastschuss | Staubsauger | Kurzschluss |
 | Nia | Capoeira | Kokosnuss | Radschlag | Wirbelsturm |
+| Elias | Der Fahrer | Reifenroller | Fatbike-Rausch | Wheelie |
+| Melena | Die Meisterin | Pokal-Bumerang (kommt zurück und trifft noch einmal) | Pokalwirbel | Goldpokal |
 | Krampus | Endgegner, wählbar nach dem ersten Sieg | Höllenkohle | Krampussprung | Krampusnacht |
 
 ## Spielarten
 
-- **Turnier:** fünf Gegner, zwei Bonusrunden, dann der Krampus. Drei Stärken. Der Stand wird nach jedem Sieg gespeichert.
+- **Turnier:** fünf Gegner, zwei Bonusrunden, dann der Krampus. Melena ist als Gegnerin immer dabei. Drei Stärken. Der Stand wird nach jedem Sieg gespeichert.
 - **Dauerkampf:** ein Leben, endlos Gegner.
 - **Übungsraum:** Die Puppe steht, blockt, springt oder kämpft. Umstellen im Pausenmenü.
 - **2 Spieler:** am PC, mit Gamepads oder auf zwei Handys.
@@ -53,6 +55,9 @@ P oder Esc: Pause. V: Vollbild. Grün umrandete Knöpfe heißen: Der Angriff rei
 
 - **Wohnzimmer:** Tag, Abend und Nacht, mit Katze und Weihnachtsbaum.
 - **Frühstückstisch:** Die Figuren kämpfen winzig klein vor Eiern, Trauben, Schinken und Käse. Morgensonne, Mittag und Kerzenschein. Bei harten Treffern wackeln die Eier, Trauben kullern, die Mühle streut Pfeffer und der Kaffee schwappt.
+- **Eierbüdchen:** Efeuhecke, Büdchen und ein Huhn, das bei harten Treffern davonflattert.
+- **Haustür:** Backstein, grüne Fensterläden, Laterne. Laub fliegt und Töpfe wackeln.
+- **Parktor:** Backsteinbogen im Herbstwald, viel Laub und ein Eichhörnchen.
 - **Auswahl:** nach der Figurenwahl, auch „Immer im Wechsel“. Im Turnier wechseln sich die Arenen ab, der Krampus wartet im Wohnzimmer. Bei „Zwei Handys“ wählt Handy 1.
 
 ## Familienturnier
@@ -77,6 +82,8 @@ Eigener Punkt im Hauptmenü. Alle anderen Spielarten bleiben davon unberührt, a
 
 ## Stand
 
+Version 2.4 (27.12.2026): zwei neue Figuren, Elias und Melena, drei neue Arenen und ein neuer Siegestanz für Nia. Nach dem letzten Rundensieg tanzt sie sechs Sekunden zur Siegesmusik. Bisher nur im simulierten Browser geprüft, auch „Zwei Handys“ und Familienturnier.
+
 Version 2.3 (27.12.2026): Familienturnier. Behoben: Das Spiel konnte einfrieren, wenn ein Musikstück mehrfach zugleich geladen wurde. „Zwei Handys“ (2.1) ist auf echten Handys ausprobiert, das Turnier bisher nur im simulierten Browser.
 
 Version 2.2 (27.12.2026): neue Arena „Frühstückstisch“ und Ortswahl. Bisher nur im simulierten Browser geprüft.
@@ -87,7 +94,7 @@ Version 2.0 (26.12.2026): acht Figuren, Superangriffe, Turnier mit Endgegner, Bo
 
 ## Technik
 
-- `index.html` enthält das ganze Spiel samt Bildern und Klängen (rund 7 MB). Keine fremden Bibliotheken.
+- `index.html` enthält das ganze Spiel samt Bildern und Klängen (rund 9 MB). Keine fremden Bibliotheken.
 - `sw.js` ist der Offline-Modus, `manifest.webmanifest` und die Symbole braucht die Installation.
 - Einstellungen, Turnierstand und Bestenliste bleiben nur auf dem Gerät. Keine Werbung, kein Tracking.
 
