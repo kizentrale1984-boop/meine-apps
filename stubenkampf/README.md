@@ -80,6 +80,20 @@ Nach der Siegerehrung: ZUM FINALE. Alle kämpfen gemeinsam, zwei stehen auf dem 
 - **Bank:** Wer dort sitzt, erholt sich langsam. Wer k. o. war, kommt im nächsten Abschnitt mit halbem Leben wieder. Zu zweit gibt es keine Bank, dafür nach jedem Abschnitt etwas Leben zurück.
 - **Drei Stärken.** Nach einer Niederlage wird der nächste Versuch etwas leichter.
 
+## Alle zusammen
+
+Drei oder vier Handys, alle gleichzeitig gegen den Riesen-Krampus. Eigener Punkt im Hauptmenü, nur am Handy.
+
+1. Alle Handys ins selbe WLAN. Handy 1 (am besten das schnellste) tippt ALLE ZUSAMMEN, dann SPIEL ERÖFFNEN.
+2. HANDY 2 VERBINDEN: Handy 1 zeigt einen Code. Handy 2 tippt ALLE ZUSAMMEN, dann MITSPIELEN, und scannt ihn.
+3. Handy 1 tippt WEITER und scannt den Code von Handy 2. Für Handy 3 und 4 genauso.
+4. Jeder tippt auf seine Figur, um sie zu tauschen. Handy 1 stellt die Stärke ein und beginnt.
+
+- Ausweichen und Treffen wie im Finale. Niemand sitzt auf der Bank. Wer k. o. geht, ist im nächsten Abschnitt mit halbem Leben wieder dabei, alle anderen erholen sich ein Stück.
+- Fällt Handy 2, 3 oder 4 aus, geht es ohne dieses Handy weiter. Fällt Handy 1 aus, ist der Kampf vorbei.
+- Pause hält für alle an. Zur Not geht es auch mit zwei Handys.
+- Kein Server, kein fremder Dienst. Der Name wird nur an die verbundenen Handys geschickt.
+
 ## Zwei Handys
 
 1. Auf beiden Handys: 2 SPIELER, dann ZWEI HANDYS. Kamera erlauben.
@@ -91,6 +105,8 @@ Nach der Siegerehrung: ZUM FINALE. Alle kämpfen gemeinsam, zwei stehen auf dem 
 - Hat einer den Krampus freigespielt, dürfen ihn in diesem Modus beide wählen. Runde und Geschenke richten sich nach den Optionen von Handy 1.
 
 ## Stand
+
+Version 2.6 (27.12.2026): „Alle zusammen“, drei oder vier Handys gleichzeitig. Bisher nur mit vier simulierten Handys geprüft. Alle Handys brauchen dieselbe Fassung.
 
 Version 2.5 (27.12.2026): Finale des Familienturniers gegen den Riesen-Krampus. Bisher nur im simulierten Browser geprüft, auch mit zwei verbundenen Geräten. Beide Handys brauchen dieselbe Fassung.
 
