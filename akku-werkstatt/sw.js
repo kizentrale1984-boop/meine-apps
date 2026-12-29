@@ -1,7 +1,7 @@
 // Offline-Modus: holt immer zuerst die neueste Fassung und nimmt ohne Internet die gespeicherte.
 // Alle Apps in diesem Repository teilen sich den Speicher des Browsers.
 // Deshalb räumt diese Datei nur Speicher auf, deren Name mit "akku-werkstatt-" beginnt.
-const CACHE = "akku-werkstatt-v1";
+const CACHE = "akku-werkstatt-v2";
 const FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png", "icon-180.png", "schrift-titel.woff2", "schrift-text.woff2"];
 
 self.addEventListener("install", e => {

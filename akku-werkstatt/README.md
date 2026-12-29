@@ -1,30 +1,26 @@
 # Akku-Werkstatt
 
-Lernspiel: Wie wird ein Lithium-Akku gebaut, mit welchem Werkzeug und was kostet das? Ohne Werbung, ohne Tracking, offline spielbar.
+Lernspiel: Wie werden Lithium-Akkus für Werkzeug und Fatbike gebaut, welches Gehäuse brauchen sie und was kostet das? Ohne Werbung, ohne Tracking, offline spielbar.
 
 **Adresse:** https://kizentrale1984-boop.github.io/meine-apps/akku-werkstatt/
 
 > Lernspiel, keine Bauanleitung. Falsch gebaute Lithium-Akkus können noch Stunden später brennen.
 
 ## Stand
-Fassung 1.0 (29.12.2026), Etappe 1: Grundlagen, Einkauf, Werkzeugakku mit 18 V (5S2P). Etappe 2 (Fatbike-Akku) ist geplant.
+Fassung 2.0 (29.12.2026): Teil 2 mit Fatbike-Akku und Gehäusen ist neu. Teil 1 ist unverändert, der Spielstand bleibt erhalten.
 
 ## Bedienung
-Neun Stationen der Reihe nach. Jede gibt bis zu drei Sterne: ein Stern Abzug je Fehler, mindestens einer bleibt. Am Ende jeder Station kommt eine Frage zum Merken.
+Oben zwischen Teil 1 und Teil 2 wechseln. Teil 2 kann jederzeit begonnen werden. Jede Station gibt bis zu drei Sterne und endet mit einer Frage zum Merken.
 
-1. Die Zelle: laden und entladen
-2. Schalten: Reihe und parallel
-3. Einkauf: richtige Teile, echte Richtpreise
-4. Sortieren: Zellen messen
-5. Einsetzen: Plus, Minus, Isolierringe
-6. Schweißen: Nickelband, richtiger Moment
-7. Elektronik: Messkabel des BMS
-8. Prüfen: freigeben oder stoppen, erstes Laden, Schrauben
-9. Kassensturz: lohnt es sich?
+**Teil 1, Werkzeugakku 18 V:** 1 Die Zelle, 2 Schalten, 3 Einkauf, 4 Sortieren, 5 Einsetzen, 6 Schweißen, 7 Elektronik, 8 Prüfen, 9 Kassensturz
+
+**Teil 2, Fatbike 48 V:** 10 Akkuplan, 11 Gehäusewahl, 12 Gehäuse-Labor (3D-Druck), 13 Einbau, 14 Probefahrt, 15 Abrechnung
+
+Dazu Lexikon, Gehäuse-Ratgeber und Notfallkarte.
 
 ## Technik
 - Alles in `index.html` (HTML, CSS, JavaScript), keine Bibliotheken. Töne und Bilder entstehen im Browser.
-- Preise stehen in `WAREN`, dazu `ORIGINAL`, `NACHBAU` und `PREISSTAND`.
+- Preise stehen in `WAREN`, `ORIGINAL`, `NACHBAU`, `GEH`, `STOFF`, `FAT` und `PREISSTAND`.
 - Spielstand: `localStorage`, Schlüssel `akku-werkstatt-stand`. Er verlässt das Gerät nicht.
 - Bei jeder neuen Fassung `CACHE` in `sw.js` und `FASSUNG` in `index.html` erhöhen.
 - Schrift: Barlow und Barlow Condensed (The Barlow Project Authors, SIL Open Font License 1.1, https://openfontlicense.org), liegt als Datei bei.
