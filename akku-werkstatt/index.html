@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E3B3A">
+<meta name="description" content="Lernspiel: Wie wird ein Lithium-Akku gebaut? Ohne Werbung, ohne Tracking.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Akku-Werkstatt</title>
+<style>
+@font-face{font-family:Titel;font-weight:700;src:url(schrift-titel.woff2) format("woff2")}
+@font-face{font-family:Text;font-weight:500;src:url(schrift-text.woff2) format("woff2")}
+:root{--matte:#0E3B3A;--matte2:#155250;--linie:#2b7370;--papier:#F6F3EA;--tinte:#14282B;--huelle:#F2552C;--huelle2:#B93413;--nickel:#CBD3D1;--gelb:#FFD23F;--gut:#2FBF71;--rot:#E5383B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background-color:var(--matte);background-image:linear-gradient(var(--linie) 1px,transparent 1px),linear-gradient(90deg,var(--linie) 1px,transparent 1px),linear-gradient(#1d5f5c 1px,transparent 1px),linear-gradient(90deg,#1d5f5c 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;color:var(--papier);font:500 17px/1.4 Text,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app.wackel{animation:wackel .5s}
+@keyframes wackel{20%{transform:translate(-9px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,3px)}}
+h1,h2,h3,.t,button{font-family:Titel,"Arial Narrow",sans-serif;font-weight:700}
+button{font-size:21px;line-height:1.1;color:var(--tinte);background:var(--gelb);border:0;border-radius:10px;padding:13px 18px;min-height:50px;box-shadow:0 4px 0 #b98d00;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b98d00}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.leise{background:var(--matte2);color:var(--papier);box-shadow:0 4px 0 #092a29}
+button.rot{background:var(--rot);color:#fff;box-shadow:0 4px 0 #8d1719}
+button.gruen{background:var(--gut);box-shadow:0 4px 0 #17723f}
+button:disabled{opacity:.45}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
+header h2{flex:1;margin:0;font-size:25px;line-height:1}
+header button{padding:0;width:46px;min-height:46px;font-size:22px;flex:none}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 14px 14px;gap:10px;overflow-y:auto}
+.rede{display:flex;gap:10px;align-items:center;flex:none}
+.rede svg{width:58px;height:84px;flex:none;overflow:visible}
+.blase{position:relative;background:var(--papier);color:var(--tinte);border-radius:12px;padding:11px 13px;flex:1;min-height:76px;display:flex;align-items:center;font-size:16.5px;line-height:1.35}
+.blase:before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:var(--papier);border-left:0;border-right-width:10px}
+.feld{flex:1;min-height:230px;display:flex;align-items:center;justify-content:center;position:relative;touch-action:none}
+.feld.lauf{touch-action:auto;display:block;min-height:auto}
+.feld>svg{width:100%;height:100%;max-height:560px;overflow:visible}
+.fuss{flex:none;display:flex;gap:10px;flex-wrap:wrap;padding-bottom:4px}
+.fuss button{flex:1 1 40%}
+svg text{font-family:Titel,"Arial Narrow",sans-serif;font-weight:700}
+[data-tipp]{cursor:pointer}
+/* Start */
+.schild{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex:none}
+.schild h1{font-size:54px;line-height:.86;margin:0;text-transform:uppercase}
+.unfall{background:var(--gelb);color:var(--tinte);border-radius:6px;padding:7px 11px;text-align:center;font-size:13px;line-height:1.15;transform:rotate(2deg);flex:none}
+.unfall b{display:block;font:700 34px/1 Titel,sans-serif}
+.pack{display:grid;grid-template-columns:1fr 1fr;gap:9px 22px;position:relative;flex:none;padding:10px;background:#0a2c2b;border-radius:14px}
+.zb{position:relative;height:84px;min-height:0;padding:9px 12px 9px 13px;text-align:left;border-radius:8px;background:#3b5a59;color:#fff;box-shadow:inset 0 9px 0 #ffffff26,inset 0 -12px 0 #00000030;display:flex;flex-direction:column;justify-content:space-between;font-size:20px;overflow:visible}
+.zb:active{transform:scale(.97);box-shadow:inset 0 9px 0 #ffffff26,inset 0 -12px 0 #00000030}
+.zb:after{content:"";position:absolute;top:26px;width:9px;height:32px;background:var(--nickel);right:-9px;border-radius:0 4px 4px 0}
+.zb.um:after{right:auto;left:-9px;border-radius:4px 0 0 4px}
+.zb.auf{background:var(--huelle)}.zb.fertig{background:#1f9d5b}
+.zb.dran{outline:3px solid var(--gelb);outline-offset:2px}
+.zb i{font:700 15px/1 Titel;opacity:.85}.zb .st{color:var(--gelb);letter-spacing:2px;font-size:17px}
+.reihe{display:flex;gap:10px;flex:none}.reihe button{flex:1;font-size:19px}
+.klein{font-size:14px;opacity:.9;margin:0;flex:none}
+/* Karten */
+.karte{background:var(--papier);color:var(--tinte);border-radius:12px;padding:12px 14px}
+.ware{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;margin-bottom:10px;background:var(--papier);box-shadow:0 4px 0 #a9a694;font:500 15px/1.3 Text,sans-serif}
+.ware b{display:block;font:700 20px/1.1 Titel}.ware .p{font:700 25px/1 Titel;background:var(--gelb);padding:7px 8px;border-radius:5px;white-space:nowrap}
+.ware svg{width:62px;height:52px}.ware.weg{opacity:.42;text-decoration:line-through}
+.bon{background:#fff;color:#222;padding:10px 14px;font:14px/1.45 ui-monospace,Consolas,monospace;border-radius:3px}
+.bon div{display:flex;justify-content:space-between;gap:10px}.bon .s{border-top:1px dashed #777;font-weight:700;margin-top:4px;padding-top:4px}
+.lcd{background:#b9cfa6;color:#12200f;border:6px solid #263334;border-radius:8px;padding:8px 12px}
+.lcd div{display:flex;justify-content:space-between;font:700 22px/1.35 Titel}
+.lcd div.gross{font-size:32px;border-bottom:2px solid #12200f44}
+.balken{margin:9px 0}.balken span{display:flex;justify-content:space-between;font-size:15px}.balken i{display:block;height:21px;border-radius:0 4px 4px 0;min-width:3px;transition:width .2s}
+label{display:block;margin:10px 0 2px}input[type=range]{width:100%;height:34px;accent-color:var(--gelb)}
+#decke{position:fixed;inset:0;background:#061b1be0;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+#decke.an{display:flex}
+#decke .karte{max-width:480px;width:100%;max-height:92dvh;overflow:auto;padding:20px}
+#decke h2{margin:0 0 8px;font-size:32px;line-height:1}#decke p{margin:0 0 13px}#decke button{width:100%;margin-top:9px}
+#decke dt{font:700 20px/1.2 Titel;margin-top:12px}#decke dd{margin:0}
+#decke .st{font-size:46px;color:#d59d00;letter-spacing:6px;line-height:1.1}
+#funken{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+#decke.brand{background:#3a0b05c9}
+@media(max-height:680px){.zb{height:66px;font-size:18px}.zb:after{top:18px}.schild h1{font-size:42px}.rede svg{width:44px;height:64px}.blase{font-size:15px;min-height:62px;padding:8px 11px}.feld{min-height:200px}button{min-height:46px;padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){#app.wackel{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="funken"></canvas>
+<div id="decke" role="dialog" aria-modal="true"></div>
+<script>
+"use strict";
+// ===== GRUNDLAGEN =====
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const app=$('#app'),decke=$('#decke'),FASSUNG='1.0',PREISSTAND='29.12.2026';
+const ORT='akku-werkstatt-stand';
+let stand={sterne:{},unfaelle:0,ton:true,gelesen:false};
+try{Object.assign(stand,JSON.parse(localStorage.getItem(ORT)||'{}'))}catch{}
+const merke=()=>{try{localStorage.setItem(ORT,JSON.stringify(stand))}catch{}};
+const komma=(z,n=2)=>z.toFixed(n).replace('.',','),euro=z=>Math.round(z)+' €';
+const misch=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ===== TON (alles im Browser erzeugt) =====
+let ac;
+function ton(f,d=.12,art='square',l=.07,bis){if(!stand.ton)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=art;o.frequency.setValueAtTime(f,t);if(bis)o.frequency.exponentialRampToValueAtTime(bis,t+d);g.gain.setValueAtTime(l,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
+function rausch(d=.3,l=.2,hz=1800){if(!stand.ton)return;try{ac=ac||new AudioContext();ac.resume();const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**2;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=hz;g.gain.value=l;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start()}catch{}}
+const T={klick(){ton(520,.05)},ja(){ton(660,.1,'triangle',.14);setTimeout(()=>ton(990,.18,'triangle',.14),90)},nein(){ton(170,.25,'sawtooth',.06,90)},zapp(){rausch(.12,.35,6000);ton(1400,.09,'sawtooth',.06,200)},bumm(){rausch(1.1,.6,700);ton(110,.8,'sine',.3,30)},sieg(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>ton(f,.25,'triangle',.14),i*110))}};
+
+// ===== FUNKEN, RAUCH, FEUER =====
+const cv=$('#funken'),cx=cv.getContext('2d');let teile=[],malt=false;
+function gross(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',gross);gross();
+function wirf(x,y,art,n=20){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=Math.random();
+  teile.push(art==='funke'?{art,x,y,vx:Math.cos(a)*v*8,vy:Math.sin(a)*v*8-3,l:1,z:.03+Math.random()*.03,r:1.5+Math.random()*2}:
+  art==='feuer'?{art,x:x+(v-.5)*70,y:y+Math.random()*20,vx:(Math.random()-.5)*2.4,vy:-2-Math.random()*5,l:1,z:.014+Math.random()*.02,r:12+Math.random()*24}:
+  art==='rauch'?{art,x:x+(v-.5)*30,y,vx:(Math.random()-.5)*1.3,vy:-1-Math.random()*1.8,l:1,z:.009+Math.random()*.01,r:9+Math.random()*16}:
+  {art,x,y,vx:Math.cos(a)*v*7,vy:-4-v*8,l:1,z:.009,r:4+v*5,f:['#FFD23F','#F2552C','#2FBF71','#CBD3D1','#5CC8FF'][i%5],w:a})}
+  if(!malt){malt=true;requestAnimationFrame(male)}}
+function male(){cx.clearRect(0,0,innerWidth,innerHeight);teile=teile.filter(p=>(p.l-=p.z)>0);
+  for(const p of teile){p.x+=p.vx;p.y+=p.vy;
+    if(p.art==='funke'){p.vy+=.35;cx.strokeStyle=`hsl(${35+p.l*20} 100% ${50+p.l*40}%)`;cx.lineWidth=p.r;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*1.6,p.y-p.vy*1.6);cx.stroke()}
+    else if(p.art==='feuer'){cx.globalCompositeOperation='lighter';cx.fillStyle=`hsla(${8+p.l*40},100%,${30+p.l*25}%,${p.l*.55})`;cx.beginPath();cx.arc(p.x,p.y,p.r*(.3+p.l*.7),0,7);cx.fill();cx.globalCompositeOperation='source-over'}
+    else if(p.art==='rauch'){cx.fillStyle=`rgba(190,200,198,${p.l*.28})`;cx.beginPath();cx.arc(p.x,p.y,p.r*(1.9-p.l),0,7);cx.fill()}
+    else{p.vy+=.25;p.vx*=.98;p.w+=.15;cx.save();cx.translate(p.x,p.y);cx.rotate(p.w);cx.globalAlpha=Math.min(1,p.l*3);cx.fillStyle=p.f;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}}
+  if(teile.length)requestAnimationFrame(male);else{malt=false;cx.clearRect(0,0,innerWidth,innerHeight)}}
+const mitte=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+
+// ===== ZEICHNUNGEN =====
+const DEFS=`<defs><linearGradient id="hu" x1="0" x2="1"><stop offset="0" stop-color="#9f2a0d"/><stop offset=".28" stop-color="#ff7a4f"/><stop offset=".6" stop-color="#F2552C"/><stop offset="1" stop-color="#8e2409"/></linearGradient><linearGradient id="hq" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9f2a0d"/><stop offset=".28" stop-color="#ff7a4f"/><stop offset=".6" stop-color="#F2552C"/><stop offset="1" stop-color="#8e2409"/></linearGradient><linearGradient id="ni" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f3f6f5"/><stop offset=".5" stop-color="#b4bfbd"/><stop offset="1" stop-color="#dfe5e3"/></linearGradient><radialGradient id="me"><stop offset="0" stop-color="#fafcfb"/><stop offset="1" stop-color="#9aa7a5"/></radialGradient></defs>`;
+// Zelli, die sprechende Zelle
+function zelli(m='froh'){const mund={froh:'M22 60q8 8 16 0',schreck:'M26 62a4 5 0 1 0 8 0a4 5 0 1 0-8 0',ernst:'M23 62h14',stolz:'M20 57q10 15 20 0z'}[m],br=m==='schreck'?'M17 33l7-4M43 33l-7-4':m==='ernst'?'M16 32l8 3M44 32l-8 3':'';
+  return`<svg viewBox="0 0 60 92" aria-hidden="true">${DEFS}<rect x="21" y="2" width="18" height="9" rx="3" fill="url(#ni)"/><rect x="8" y="9" width="44" height="78" rx="7" fill="url(#hu)"/><rect x="8" y="78" width="44" height="9" rx="4" fill="#CBD3D1"/><circle cx="21" cy="45" r="7.5" fill="#fff"/><circle cx="39" cy="45" r="7.5" fill="#fff"/><circle cx="22" cy="46" r="3.6" fill="#14282B"/><circle cx="38" cy="46" r="3.6" fill="#14282B"/><path d="${mund}" fill="${m==='stolz'||m==='schreck'?'#5b1206':'none'}" stroke="#5b1206" stroke-width="3" stroke-linecap="round"/><path d="${br}" stroke="#5b1206" stroke-width="3" stroke-linecap="round"/><rect x="8" y="17" width="44" height="9" fill="#14282B"/><text x="30" y="24.5" font-size="8" fill="#FFD23F" text-anchor="middle">3,6 VOLT</text></svg>`}
+// Zelle von der Stirnseite
+const kopf=(x,y,r,plus,ring)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#B93413"/><circle cx="${x}" cy="${y}" r="${r*.86}" fill="url(#me)"/>`+(plus?`<circle cx="${x}" cy="${y}" r="${r*.68}" fill="${ring?'#fff':'#46585a'}"/><circle cx="${x}" cy="${y}" r="${r*.46}" fill="url(#me)" stroke="#6b7a78"/><text x="${x}" y="${y+r*.27}" font-size="${r*.8}" text-anchor="middle" fill="#B51F0F">+</text>`:`<text x="${x}" y="${y+r*.27}" font-size="${r*.85}" text-anchor="middle" fill="#1d3f8a">−</text>`);
+// Zelle liegend, Pluspol rechts
+const quer=(x,y,w,h)=>`<rect x="${x+w-4}" y="${y+h*.3}" width="6" height="${h*.4}" rx="1.5" fill="url(#ni)"/><rect x="${x}" y="${y}" width="${w-3}" height="${h}" rx="4" fill="url(#hq)"/><rect x="${x}" y="${y}" width="5" height="${h}" rx="2" fill="#CBD3D1"/><text x="${x+w-13}" y="${y+h*.68}" font-size="${h*.55}" fill="#fff" text-anchor="middle">+</text>`;
+const BILD={
+ zellen:`${quer(3,2,54,14)}${quer(3,19,54,14)}${quer(3,36,54,14)}`,
+ wunder:`<g><rect x="4" y="12" width="50" height="26" rx="5" fill="#8a3ffc"/><rect x="54" y="19" width="5" height="12" fill="#ccc"/><text x="29" y="31" font-size="14" fill="#fff" text-anchor="middle">9900!!</text></g>`,
+ band:`<circle cx="26" cy="26" r="21" fill="none" stroke="#a9b5b3" stroke-width="9"/><circle cx="26" cy="26" r="21" fill="none" stroke="#e8eeec" stroke-width="2"/><path d="M26 47h34" stroke="#a9b5b3" stroke-width="9"/>`,
+ stahl:`<circle cx="26" cy="26" r="21" fill="none" stroke="#74807f" stroke-width="9"/><path d="M26 47h34" stroke="#74807f" stroke-width="9"/><path d="M44 45l5 4M52 44l3 5" stroke="#a4552c" stroke-width="3"/>`,
+ set:`<path d="M5 18h52v26q0 5-5 5H10q-5 0-5-5z" fill="#1f2d2e"/><rect x="14" y="5" width="34" height="14" rx="2" fill="#157a4c"/><path d="M19 12h5M29 12h5M39 12h5" stroke="#FFD23F" stroke-width="4"/>`,
+ platine:`<rect x="6" y="10" width="50" height="32" rx="3" fill="#1d5fae"/><path d="M12 18h8M12 26h8M12 34h8" stroke="#FFD23F" stroke-width="4"/><rect x="30" y="18" width="18" height="16" fill="#111"/>`,
+ punkt:`<rect x="3" y="16" width="38" height="32" rx="4" fill="#24393b"/><rect x="8" y="21" width="20" height="10" fill="#b9cfa6"/><path d="M41 30q16 0 14-20M41 38q22 0 19-26" fill="none" stroke="#E5383B" stroke-width="3"/><path d="M55 10v-8M60 12v-8" stroke="#d58b4d" stroke-width="3"/>`,
+ loet:`<path d="M4 46L30 24" stroke="#1d5fae" stroke-width="11" stroke-linecap="round"/><path d="M30 24L52 6" stroke="#b9c3c1" stroke-width="5"/><path d="M50 8l7-5" stroke="#F2552C" stroke-width="4"/>`,
+ meter:`<rect x="12" y="2" width="36" height="48" rx="5" fill="#FFB400"/><rect x="17" y="7" width="26" height="13" fill="#b9cfa6"/><text x="30" y="18" font-size="11" text-anchor="middle" fill="#12200f">3,55</text><circle cx="30" cy="33" r="8" fill="#24393b"/><path d="M30 33l4-5" stroke="#fff" stroke-width="2"/>`,
+ daumen:`<path d="M12 48V26l10-20q8 0 6 9l-2 8h18q6 1 5 7l-3 13q-1 5-6 5z" fill="#e9b48c" stroke="#a36a42" stroke-width="2"/>`,
+ ringe:`<circle cx="18" cy="18" r="12" fill="none" stroke="#fff" stroke-width="7"/><circle cx="18" cy="18" r="16" fill="none" stroke="#999"/><circle cx="42" cy="34" r="12" fill="none" stroke="#d98a1c" stroke-width="8"/>`,
+ klebe:`<circle cx="30" cy="26" r="17" fill="none" stroke="#c9b98a" stroke-width="12"/>`,
+ schutz:`<path d="M3 18q27-12 54 0v10q-3 12-14 12-9 0-13-10-4 10-13 10-11 0-14-12z" fill="#8fd9ff" stroke="#24393b" stroke-width="3"/>`,
+ sommer:`<path d="M3 18h54v8q-3 12-14 12-9 0-13-10-4 10-13 10-11 0-14-12z" fill="#222"/>`,
+ sand:`<path d="M8 14h44l-6 36H14z" fill="#8c9a98"/><ellipse cx="30" cy="14" rx="22" ry="7" fill="#e3c27a"/><path d="M8 14Q30-14 52 14" fill="none" stroke="#5e6b69" stroke-width="2"/>`,
+ glas:`<path d="M16 6h28l-4 42H20z" fill="#bfe6ff" opacity=".8"/><path d="M18 20h24l-3 28H21z" fill="#4db3ee"/>`};
+
+// ===== RAHMEN =====
+function rahmen(titel,zurueck){app.innerHTML=`<header>${zurueck?'<button class="leise" id="zur" aria-label="Zurück">←</button>':''}<h2>${titel}</h2><button class="leise" id="ton" aria-label="Ton an oder aus">${stand.ton?'🔊':'🔇'}</button></header><main></main>`;
+  if(zurueck)$('#zur').onclick=()=>{T.klick();zurueck()};$('#ton').onclick=e=>{stand.ton=!stand.ton;merke();e.currentTarget.textContent=stand.ton?'🔊':'🔇';T.klick()};return $('main')}
+function karte(html,knoepfe,brand){decke.className='an'+(brand?' brand':'');decke.innerHTML=`<div class="karte">${html}</div>`;const k=decke.firstChild;
+  for(const[t,f,kl]of knoepfe){const b=document.createElement('button');b.textContent=t;b.className=kl||'';b.onclick=()=>{T.klick();decke.className='';decke.innerHTML='';f&&f()};k.append(b)}k.querySelector('button').focus({preventScroll:true})}
+
+let S=null; // laufende Station
+const ST=[
+ {n:'Die Zelle',kurz:'Volt verstehen',f:zelleSpiel,frage:['Wann ist eine übliche Li-Ion-Zelle voll?',['Bei 4,2 Volt','Bei 3,6 Volt','Bei 5,0 Volt'],'3,6 V ist nur der Mittelwert, der auf der Zelle steht. Voll sind es 4,2 V.']},
+ {n:'Schalten',kurz:'Reihe und parallel',f:schaltSpiel,frage:['Was bringt es, Zellen parallel zu schalten?',['Mehr Kapazität, also Laufzeit','Mehr Spannung','Schnellere Drehzahl'],'Parallel addieren sich die Amperestunden. In Reihe addieren sich die Volt.']},
+ {n:'Einkauf',kurz:'Werkzeug und Preise',f:kaufSpiel,frage:['Was macht ein BMS?',['Es überwacht jede Zellgruppe und schaltet bei Gefahr ab','Es macht den Akku stärker','Es kühlt die Zellen'],'BMS heißt Batterie-Management-System. Es schützt vor Überladung, Tiefentladung und Kurzschluss.']},
+ {n:'Sortieren',kurz:'Zellen messen',f:sortSpiel,frage:['Warum müssen alle Zellen fast dieselbe Spannung haben?',['Sonst fließt beim Verbinden sofort starker Strom von der vollen in die leere','Damit der Akku schöner aussieht','Weil das Messgerät sonst nichts anzeigt'],'Parallel verbundene Zellen gleichen sich schlagartig aus. Der hohe Strom kann sie beschädigen.']},
+ {n:'Einsetzen',kurz:'Plus und Minus',f:setzSpiel,frage:['Warum ist der Pluspol besonders heikel?',['Direkt um ihn herum liegt der Rand des Bechers, und der ist Minus','Er ist heißer als der Rest','Er rostet schneller'],'Zwischen Plus und Minus liegen dort nur etwa ein bis zwei Millimeter. Deshalb der Isolierring.']},
+ {n:'Schweißen',kurz:'Nickelband',f:schweissSpiel,frage:['Warum punktschweißen und nicht löten?',['Der Schweißimpuls ist so kurz, dass die Zelle kaum heiß wird','Löten ist verboten','Schweißen sieht besser aus'],'Lötkolben-Hitze wandert in die Zelle und kann die dünne Trennschicht im Inneren schädigen.']},
+ {n:'Elektronik',kurz:'BMS anschließen',f:bmsSpiel,frage:['Welche Spannung misst du bei fünf Gruppen mit je 3,55 V am Ende der Reihe?',['17,75 Volt','3,55 Volt','35,5 Volt'],'5 × 3,55 V = 17,75 V. In der Reihe zählt jede Gruppe dazu.']},
+ {n:'Prüfen',kurz:'Freigeben oder Stopp',f:pruefSpiel,frage:['Der neue Akku riecht und raucht. Was tust du?',['Raum verlassen, Tür zu, 112 rufen','Akku aufschrauben und nachsehen','Ins Tiefkühlfach legen'],'Der Rauch ist giftig. Abstand ist wichtiger als der Akku oder das Werkzeug.']},
+ {n:'Kassensturz',kurz:'Lohnt es sich?',f:kasseSpiel,frage:['Was spricht am stärksten für den Selbstbau eines Makita-Akkus?',['Der Lerneffekt','Der Preis','Die Garantie'],'Finanziell gewinnt der gekaufte Akku. Gelernt hast du beim Bauen trotzdem viel.']}
+];
+function start(){S=null;teile=[];const m=rahmen('',null),fertig=ST.filter((_,i)=>stand.sterne[i]).length,dran=ST.findIndex((_,i)=>!stand.sterne[i]);$('header').style.display='none';
+  m.style.paddingTop='16px';
+  m.innerHTML=`<div class="schild"><h1>Akku-<br>Werkstatt</h1><div class="unfall">Unfälle<br>bisher<b>${stand.unfaelle}</b></div></div>
+  <div class="rede">${zelli(fertig===9?'stolz':'froh')}<div class="blase">${fertig===0?'Hallo, ich bin Zelli! Jede Station lädt eine Zelle in deinem Pack. Fang oben links an.':fertig===9?'Alle neun Stationen geschafft. Du weißt jetzt, wie ein Werkzeugakku von innen funktioniert!':`Dein Pack hat schon ${fertig} von 9 Zellen geladen. Weiter geht es mit „${ST[dran].n}“.`}</div></div>
+  <div class="pack">${ST.map((s,i)=>{const st=stand.sterne[i],auf=i===0||stand.sterne[i-1]||st;return`<button class="zb ${st?'fertig':auf?'auf':''} ${(i>>1)%2?'um':''} ${i===dran?'dran':''}" data-s="${i}" ${auf?'':'disabled'}><span>${i+1}. ${s.n}<br><i>${s.kurz}</i></span><span class="st">${st?'★'.repeat(st)+'☆'.repeat(3-st):''}</span></button>`}).join('')}<button class="zb" disabled><span>Fatbike-Akku<br><i>kommt in Etappe 2</i></span></button></div>
+  <div class="reihe"><button class="leise" id="lex">Lexikon</button><button class="rot" id="not">Wenn es brennt</button></div>
+  <p class="klein">Lernspiel, keine Bauanleitung. Fassung ${FASSUNG}, Preise vom ${PREISSTAND}. <u id="info" role="button" tabindex="0">Hinweise</u></p>`;
+  $$('[data-s]').forEach(b=>b.onclick=()=>{T.klick();spiele(+b.dataset.s)});$('#lex').onclick=()=>{T.klick();lexikon()};$('#not').onclick=()=>{T.klick();notfall()};$('#info').onclick=$('#info').onkeydown=hinweise;
+  if(!stand.gelesen)karte(`<h2>Bevor es losgeht</h2><p>Hier darfst du Akkus abbrennen lassen. In echt nicht: Ein falsch gebauter Lithium-Akku kann auch Stunden später noch Feuer fangen.</p><p>Das Spiel zeigt dir, wie es funktioniert. Es ersetzt keine Praxis. Baue deinen ersten echten Akku nur mit jemandem, der das schon kann.</p>`,[['Verstanden, ab in die Werkstatt',()=>{stand.gelesen=true;merke()}]])}
+function spiele(i){const s=ST[i],m=rahmen(`${i+1}. ${s.n}`,()=>{S.an=false;start()});m.innerHTML=`<div class="rede">${zelli()}<div class="blase"></div></div><div class="feld"></div><div class="fuss"></div>`;
+  S={i,an:true,fehler:0,feld:$('.feld'),fuss:$('.fuss'),
+   sag(t,mu='froh'){$('.blase').innerHTML=`<span>${t}</span>`;$('.rede svg').outerHTML=zelli(mu)},
+   patzer(t){this.fehler++;T.nein();this.sag(t,'ernst')},
+   unfall(titel,text,weiter,el){this.fehler++;stand.unfaelle++;merke();T.bumm();const[x,y]=mitte(el||this.feld);if(!ruhig){app.classList.remove('wackel');void app.offsetWidth;app.classList.add('wackel')}
+     let n=0;const d=()=>{wirf(x,y,'feuer',14);wirf(x,y,'rauch',4);if(++n<26)setTimeout(d,45)};d();wirf(x,y,'funke',40);this.sag('Oh nein!','schreck');const ich=this;this.fuss.inert=this.feld.inert=true;
+     setTimeout(()=>{if(ich.an)karte(`<h2>${titel}</h2><p>${text}</p><p>Im Spiel räumen wir auf und machen weiter.</p>`,[['Aufräumen und weiter',()=>{ich.fuss.inert=ich.feld.inert=false;weiter()}]],true)},1150)},
+   knopf(liste){this.fuss.innerHTML='';return liste.map(([t,f,kl])=>{const b=document.createElement('button');b.textContent=t;b.className=kl||'';b.onclick=f;this.fuss.append(b);return b})},
+   svg(inhalt,h=400){this.feld.innerHTML=`<svg viewBox="0 0 360 ${h}">${DEFS}${inhalt}</svg>`;return this.feld.firstChild},
+   lauf(f){const ich=this;let t0;const r=t=>{if(!ich.an)return;const d=Math.min(.05,(t-(t0||t))/1000);t0=t;if(f(d)!==false)requestAnimationFrame(r)};requestAnimationFrame(r)},
+   fertig(text){const ich=this,[fr,an,er]=s.frage,ri=an[0];this.fuss.innerHTML='';
+     karte(`<h2>Merk-Check</h2><p>${fr}</p>`,misch(an).map(a=>[a,()=>{const ok=a===ri;if(!ok)ich.fehler++;const st=Math.max(1,3-ich.fehler);stand.sterne[i]=Math.max(stand.sterne[i]||0,st);merke();ich.an=false;if(ok)T.sieg();else T.nein();wirf(innerWidth/2,innerHeight*.35,'konfetti',ok?70:25);
+       karte(`<div class="st">${'★'.repeat(st)+'☆'.repeat(3-st)}</div><h2>${ok?'Richtig!':'Fast!'}</h2><p>${ok?'':`Richtig ist: ${ri}. `}${er}</p><p>${text}</p>`,[...(i<8?[['Nächste Station: '+ST[i+1].n,()=>spiele(i+1)]]:[]),['Zur Werkstatt',start,i<8?'leise':''],...(st<3?[['Noch einmal für mehr Sterne',()=>spiele(i),'leise']]:[])])},'leise']))}};
+  s.f(S)}
+
+// ===== 1. DIE ZELLE =====
+function zelleSpiel(s){
+  const R=[{t:'Halte den Knopf und lade mich. Lass im grünen Bereich los, bei <b>4,1 bis 4,2 Volt</b>.',v:3.2,z:1,tempo:.26,k:'Laden (halten)'},
+   {t:'Jetzt der Motor: Er zieht Strom, meine Spannung sinkt. Stoppe bei <b>2,9 bis 3,1 Volt</b>.',v:4.2,z:-1,tempo:.38,k:'Motor läuft (halten)'},
+   {t:'Schnellladen! Gleiches Ziel wie vorhin, aber es geht viel flotter.',v:3,z:1,tempo:.62,k:'Schnell laden (halten)'}];let r=0,v,an=false,gut;
+  const Y=x=>340-(x-2.3)/(4.5-2.3)*300;
+  const g=s.svg(`<g id="zz"><rect x="78" y="22" width="44" height="18" rx="5" fill="url(#ni)"/><rect x="40" y="38" width="120" height="312" rx="16" fill="#0a2c2b"/><rect id="fuell" x="40" y="38" width="120" height="312" fill="#2FBF71"/><path id="huelle" d="M40 54q0-16 16-16h88q16 0 16 16v280q0 16-16 16H56q-16 0-16-16z" fill="none" stroke="#F2552C" stroke-width="13"/><text id="volt" x="100" y="205" font-size="42" text-anchor="middle" fill="#fff">3,20 V</text><text id="wort" x="100" y="232" font-size="18" text-anchor="middle" fill="#fff"></text></g>
+   <rect x="214" y="${Y(4.5)}" width="26" height="${Y(4.2)-Y(4.5)}" fill="#E5383B"/><rect x="214" y="${Y(4.2)}" width="26" height="${Y(2.5)-Y(4.2)}" fill="#1b6865"/><rect x="214" y="${Y(2.5)}" width="26" height="${Y(2.3)-Y(2.5)}" fill="#E5383B"/><rect id="ziel" x="208" width="38" rx="3" fill="#2FBF71"/>
+   ${[[4.2,'4,2 V voll'],[3.6,'3,6 V Mittelwert'],[3,'3,0 V fast leer'],[2.5,'2,5 V Schaden']].map(([w,t])=>`<path d="M240 ${Y(w)}h10" stroke="#fff" stroke-width="2"/><text x="254" y="${Y(w)+5}" font-size="16" fill="#fff">${t}</text>`).join('')}<path id="zeiger" d="M212 0l-16-9v18z" fill="#FFD23F"/>`,365);
+  const zeig=()=>{const p=Math.max(0,Math.min(1,(v-2.5)/1.7));$('#fuell',g).setAttribute('y',38+312*(1-p));$('#fuell',g).setAttribute('height',312*p);$('#fuell',g).setAttribute('fill',v>4.2?'#E5383B':v<2.9?'#e08a1e':'#2FBF71');$('#volt',g).textContent=komma(v)+' V';$('#wort',g).textContent=v>4.2?'zu voll!':v<2.7?'zu leer!':'';$('#zeiger',g).setAttribute('transform',`translate(0 ${Y(v)})`);
+    const b=v>4.2?1+(v-4.2)*1.3:1;$('#zz',g).setAttribute('transform',`translate(${100-100*b} 0) scale(${b} 1)`);g.dataset.v=v};
+  const bereit=()=>{const x=R[r];v=x.v;an=false;gut=false;s.sag(x.t);const[u,o]=x.z>0?[4.1,4.2]:[2.9,3.1];$('#ziel',g).setAttribute('y',Y(o));$('#ziel',g).setAttribute('height',Y(u)-Y(o));zeig();
+    const[b]=s.knopf([[x.k,null]]);b.id='halt';b.style.touchAction='none';b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch{}an=true};b.onkeydown=e=>{if(e.key===' '||e.key==='Enter')an=true};b.onkeyup=los;b.onpointerup=b.onpointercancel=los;b.oncontextmenu=e=>e.preventDefault();
+    function los(){if(!an||gut)return;an=false;if(v>=u&&v<=o+.004){gut=true;T.ja();if(++r<R.length){s.sag(['','Sitzt! Volt ist wie Wasserdruck: je voller, desto mehr Druck.','Gut gestoppt! Tiefer als 2,5 Volt nehme ich dauerhaft Schaden.'][r],'stolz');s.knopf([['Weiter',()=>{T.klick();bereit()}]])}else{s.sag('Perfekt! Ladegerät und BMS machen das später automatisch.','stolz');s.knopf([['Fertig',()=>s.fertig('Druck ist Volt, Tankinhalt ist Amperestunden (Ah). Diese Zelle hat 2,5 Ah.')]])}}
+      else if(x.z>0?v>o:v<u){if(x.z<0){s.patzer('Zu weit entladen. Das BMS hätte längst abgeschaltet. Noch einmal!');s.knopf([['Nochmal',bereit]])}}else s.sag(`Noch nicht im grünen Bereich: ${komma(v)} V. Halte weiter.`)}};
+  bereit();let pieps=0;
+  s.lauf(d=>{if(an&&!gut){const x=R[r];v+=x.z*x.tempo*d*(v>3.5&&v<3.9?1.3:.8);if((pieps+=d)>.12){pieps=0;ton(180+v*90,.05,'triangle',.05)}zeig();
+    if(v>4.36){an=false;gut=true;s.unfall('Überladen!','Über 4,2 Volt lagert sich im Inneren Lithium-Metall ab, die Zelle bläht sich auf und wird instabil. Im schlimmsten Fall heizt sie sich selbst auf. Das nennt man thermisches Durchgehen.',bereit,$('#zz',g))}
+    if(v<2.36){an=false;gut=true;s.patzer('Tiefentladen! Unter 2,5 Volt löst sich innen Kupfer. So eine Zelle lädt man nicht wieder auf, sie kommt zur Sammelstelle.');s.knopf([['Neue Zelle nehmen',bereit]])}}})}
+
+// ===== 2. REIHE UND PARALLEL =====
+function schaltSpiel(s){
+  const A=[{t:'Auftrag 1: Eine Taschenlampe braucht <b>3,6 V</b> und <b>2,5 Ah</b>.',S:1,P:1,g:'lampe',ok:'Eine Zelle reicht: 3,6 V und 2,5 Ah.'},
+   {t:'Auftrag 2: Die Lampe soll <b>doppelt so lange</b> leuchten, bei gleichem Licht. Also 3,6 V und 5 Ah.',S:1,P:2,g:'lampe',ok:'Genau! Parallel heißt: zwei Tanks nebeneinander. Gleicher Druck, doppelter Inhalt.'},
+   {t:'Auftrag 3: Ein Lüfter braucht mehr Druck: <b>10,8 V</b> bei 2,5 Ah.',S:3,P:1,g:'luefter',ok:'Richtig! In Reihe stapelst du den Druck: 3 × 3,6 V = 10,8 V.'},
+   {t:'Meisterstück: Akkuschrauber mit <b>18 V</b> und <b>5 Ah</b>. Wie viele Zellen sind das wohl?',S:5,P:2,g:'schrauber',ok:'5 in Reihe, 2 parallel: <b>5S2P</b>. Genau so sind übliche 18-Volt-Akkus mit 5 Ah aufgebaut, mit zehn Zellen.'}];
+  let n=0,a=1,b=1,sperr=false;
+  const geraet=(g,k)=>g==='lampe'?`<g transform="translate(180 60)"><circle r="${30+k*30}" fill="#FFD23F" opacity="${Math.min(.6,k*.5)}"/><path d="M-22-6a22 22 0 1 1 44 0q0 13-10 22h-24q-10-9-10-22z" fill="${k?'#fff3b8':'#7fa19f'}"/><path d="M-12 18h24v12h-24z" fill="#CBD3D1"/><path d="M-8 6l5-14 6 10 5-14" fill="none" stroke="${k?'#F2552C':'#3a5554'}" stroke-width="2.5"/></g>`:
+   g==='luefter'?`<g transform="translate(180 60)"><circle r="50" fill="#0a2c2b" stroke="#CBD3D1" stroke-width="5"/><g><path d="M0 0q8-40 28-32T0 0M0 0q40 8 32 28T0 0M0 0q-8 40-28 32T0 0M0 0q-40-8-32-28T0 0" fill="#FFD23F"/>${k?`<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${k<1?2.5:.35}s" repeatCount="indefinite"/>`:''}</g><circle r="7" fill="#F2552C"/></g>`:
+   `<g transform="translate(110 18)"><path d="M10 6h88q10 0 10 10v18q0 10-10 10H70l10 34H46L36 44H10Q0 44 0 34V16Q0 6 10 6z" fill="#2a8f96"/><path d="M106 12h16v26h-16z" fill="#22312f"/><g><path d="M122 21h26v8h-26z" fill="#CBD3D1"/>${k?`<animate attributeName="opacity" values="1;.3;1" dur="${k<1?.7:.1}s" repeatCount="indefinite"/>`:''}</g><path d="M36 78h52v14H36z" fill="#22312f"/></g>`;
+  const bild=(k=0)=>{const x=A[n],w=Math.min(56,324/a),h=30,x0=180-w*a/2,y0=196-b*18;let o=geraet(x.g,k);
+    for(let p=0;p<b;p++)for(let r=0;r<a;r++)o+=quer(x0+r*w,y0+p*38,w-5,h);
+    for(let r=0;r<=a;r++)o+=`<rect x="${x0+r*w-6}" y="${y0-3}" width="7" height="${b*38-2}" rx="2" fill="url(#ni)"/>`;
+    const v=a*3.6,ah=b*2.5;
+    o+=`<rect x="20" y="268" width="320" height="58" rx="8" fill="#b9cfa6" stroke="#263334" stroke-width="5"/><text x="70" y="305" font-size="29" text-anchor="middle" fill="#12200f" id="dv">${komma(v,1)} V</text><text x="172" y="305" font-size="29" text-anchor="middle" fill="#12200f">${komma(ah,1)} Ah</text><text x="284" y="305" font-size="29" text-anchor="middle" fill="#12200f">${Math.round(v*ah)} Wh</text>`;
+    s.svg(o,330)};
+  const steuer=()=>{sperr=false;s.knopf([['In Reihe −',()=>stell(-1,0),'leise'],['In Reihe +',()=>stell(1,0),'leise'],['Parallel −',()=>stell(0,-1),'leise'],['Parallel +',()=>stell(0,1),'leise'],['Einschalten!',probe]])};
+  const stell=(x,y)=>{if(sperr)return;const c=Math.max(1,Math.min(6,a+x)),d=Math.max(1,Math.min(3,b+y));if(c===a&&d===b)return T.nein();a=c;b=d;ton(300+a*60+b*30,.07,'triangle',.1);bild()};
+  const probe=()=>{if(sperr)return;const x=A[n];sperr=true;
+    if(a>x.S)return s.unfall('Zu viel Spannung!',`Das Gerät braucht ${komma(x.S*3.6,1)} V, du hast ${komma(a*3.6,1)} V angelegt. Zu viel Druck lässt Elektronik und Motor durchbrennen.`,()=>{bild();steuer();s.sag(x.t)},$('svg',s.feld));
+    if(a<x.S){bild(.35);s.patzer(`Es rührt sich kaum. ${komma(a*3.6,1)} V sind zu wenig Druck, gebraucht werden ${komma(x.S*3.6,1)} V. Mehr Zellen in Reihe!`);return steuer()}
+    if(b!==x.P){bild(1);s.patzer(b<x.P?'Läuft, ist aber zu früh leer. Für mehr Laufzeit brauchst du mehr Zellen parallel.':'Läuft, aber der Akku ist unnötig schwer und teuer. Weniger parallel reicht.');return steuer()}
+    bild(1);T.ja();s.sag(x.ok,'stolz');if(++n<A.length)s.knopf([['Nächster Auftrag',()=>{T.klick();a=b=1;bild();s.sag(A[n].t);steuer()}]]);else s.knopf([['Fertig',()=>s.fertig('Merke: Reihe = Volt, parallel = Amperestunden. Volt mal Amperestunden sind Wattstunden (Wh), also die ganze Energie. Das Meisterstück hat 90 Wh.')]])};
+  s.sag(A[0].t);bild();steuer()}
+
+// ===== 3. EINKAUF =====
+// art: m = Material je Akku, w = Werkzeug (einmal). q: g = gefunden im Netz, s = Schätzung
+const WAREN=[
+ {t:'Zuerst das Herz: zehn Zellen. Welche nimmst du?',a:'m',w:[['zellen','10 Markenzellen, 2500 mAh','Hochstrom, 20 A, vom Fachhändler',50,1,'Gute Wahl. Ein Akkuschrauber zieht viel Strom, dafür sind Hochstromzellen gemacht.'],['wunder','10 Zellen „9900 mAh“','Super Power, ohne Datenblatt',15,0,'Schwindel! Übliche 18650-Zellen schaffen höchstens etwa 3500 bis 4000 mAh. Hier steckt oft Schrott drin.']]},
+ {t:'Womit verbinden wir die Zellen?',a:'m',w:[['band','Reines Nickelband','0,15 mm dick',10,1,'Richtig. Nickel leitet gut, rostet nicht und lässt sich gut schweißen.'],['stahl','Vernickelter Stahl','sieht genauso aus',5,0,'Falle! Stahl hat viel mehr Widerstand und wird bei hohem Strom heiß. Rosten kann er auch.']]},
+ {t:'Jetzt Gehäuse und Schutzelektronik (BMS) für 18 Volt:',a:'m',w:[['platine','BMS für 3 Gruppen (3S)','für 10,8-Volt-Akkus',6,0,'Passt nicht. Wir haben fünf Gruppen in Reihe, also braucht das BMS auch fünf Messpunkte: 5S.'],['set','Gehäuse-Set mit 5S-BMS','mit Zellhalter, für 10 Zellen',20,1,'Passt: 5S für fünf Gruppen in Reihe, Halter und Gehäuse sind dabei.']]},
+ {t:'Welches Werkzeug bringt das Band auf die Zelle?',a:'w',w:[['loet','Lötkolben','hat fast jeder',15,0,'Bitte nicht direkt auf die Zelle löten! Die lange Hitze kann das Innere beschädigen. Für Kabel am Nickelband ist er in Ordnung.'],['punkt','Punktschweißgerät','einfaches Hobby-Gerät',45,1,'Genau. Ein kurzer, starker Impuls verbindet Band und Zelle, ohne sie aufzuheizen.']]},
+ {t:'Wir müssen jede Zelle prüfen.',a:'w',w:[['meter','Multimeter und Zelltester','misst Volt und Innenwiderstand',40,1,'Unverzichtbar. Blind gebaut ist beim Akku gefährlich gebaut.'],['daumen','Daumen und Zunge','misst irgendwie',0,0,'Haha, nein! Spannung sieht und fühlt man nicht genau genug.']]},
+ {t:'Was kommt um den Pluspol?',a:'m',w:[['klebe','Malerkrepp','aus der Schublade',2,0,'Krepp reißt schnell und hält Hitze schlecht aus. Als Isolation taugt es nicht.'],['ringe','Isolierringe und Kaptonband','hält Hitze aus',8,1,'Sehr gut. Diese Cent-Teile verhindern die häufigste Kurzschluss-Stelle.']]},
+ {t:'Schutz für dich:',a:'w',w:[['schutz','Schutzbrille und Handschuhe','dazu Ringe und Uhr ablegen',15,1,'Richtig. Beim Schweißen spritzt es, und ein Ring am Finger kann einen Kurzschluss auslösen.'],['sommer','Sonnenbrille','sieht cool aus',5,0,'Cool, aber seitlich offen und nicht gegen Splitter gebaut.']]},
+ {t:'Und wenn eine Zelle heiß wird?',a:'w',w:[['glas','Ein Glas Wasser','steht schon da',0,0,'Viel zu wenig. Wasser kühlt zwar gut, aber nur in großen Mengen. Bei Rauch gilt: raus und 112.'],['sand','Metalleimer mit Sand','steht draußen bereit',15,1,'Gut: Eine auffällige Zelle, die noch nicht raucht, kommt mit Sand umhüllt nach draußen.']]}];
+const summe=a=>WAREN.filter(w=>w.a===a).reduce((s,w)=>s+w.w.find(x=>x[4])[3],0);
+function kaufSpiel(s){let n=0;const korb=[];s.feld.classList.add('lauf');
+  const zeig=()=>{const w=WAREN[n];s.sag(w.t);s.fuss.innerHTML='';s.feld.innerHTML=w.w.map((x,i)=>`<button class="ware" data-w="${i}"><svg viewBox="0 0 62 52">${DEFS}${BILD[x[0]]}</svg><span><b>${x[1]}</b>${x[2]}</span><span class="p">${x[3]} €</span></button>`).join('')+bon();
+    $$('[data-w]',s.feld).forEach(b=>b.onclick=()=>{const x=w.w[b.dataset.w];if(b.disabled)return;if(!x[4]){b.classList.add('weg');b.disabled=true;return s.patzer(x[5])}T.ja();korb.push(x);s.sag(x[5],'stolz');$$('[data-w]',s.feld).forEach(c=>c.disabled=true);$('.bon',s.feld).outerHTML=bon();
+      s.knopf([[++n<WAREN.length?'Weiter':'Zur Kasse',()=>{T.klick();if(n<WAREN.length)zeig();else ende()}]])})};
+  const bon=()=>`<div class="bon">${korb.map(x=>`<div><span>${x[1]}</span><span>${x[3]},00</span></div>`).join('')||'<div><span>Noch nichts im Korb</span></div>'}<div class="s"><span>SUMME</span><span>${korb.reduce((a,x)=>a+x[3],0)},00 EUR</span></div></div>`;
+  const ende=()=>{s.feld.innerHTML=bon();s.sag(`Alles da! Davon sind ${summe('m')} € Material für einen Akku und ${summe('w')} € Werkzeug, das du behältst.`,'stolz');s.knopf([['Fertig',()=>s.fertig('Die Preise sind gerundete Richtwerte. Das Ladegerät ist nicht dabei, weil es bei einem Makita-Werkzeug meist schon da ist.')]])};
+  zeig()}
+
+// ===== 4. ZELLEN SORTIEREN =====
+function sortSpiel(s){
+  const gut=()=>({v:3.53+Math.random()*.05,r:12+Math.random()*5,ok:1});
+  const Z=misch([...Array.from({length:10},gut),{v:2.05,r:22,w:'Tiefentladen! Mit 2,05 V ist die Zelle vorgeschädigt und gehört zur Sammelstelle.'},{v:3.31,r:15,w:'3,31 V passt nicht zu den anderen mit rund 3,55 V. Sie müsste erst angeglichen werden.'},{v:3.56,r:46,w:'46 Milliohm! Die Spannung stimmt, aber innen ist sie alt. Unter Last würde sie heiß.'},{v:3.55,r:14,delle:1,w:'Die Zelle hat eine Delle! Innen kann die Trennschicht verletzt sein. Raus damit, egal was das Messgerät sagt.'}]);
+  let n=0,g=0,sperr=false;
+  const zeig=()=>{const z=Z[n];sperr=false;
+    const e=s.svg(`<g><rect x="10" y="8" width="340" height="32" rx="6" fill="#F6F3EA"/><text x="180" y="30" font-size="18" text-anchor="middle" fill="#14282B">Gut: 3,52 bis 3,60 V · unter 20 mΩ · keine Delle</text></g>
+     <g id="karte" style="cursor:grab"><rect x="158" y="62" width="44" height="14" rx="4" fill="url(#ni)"/><path d="${z.delle?'M136 82q0-8 8-8h72q8 0 8 8v60q-15 12 0 26v78q0 8-8 8h-72q-8 0-8-8z':'M136 82q0-8 8-8h72q8 0 8 8v164q0 8-8 8h-72q-8 0-8-8z'}" fill="url(#hu)"/>${z.delle?'<path d="M224 142q-15 12 0 26q-24-4-24-13t24-13z" fill="#6f1a05"/>':''}<rect x="136" y="244" width="88" height="10" rx="4" fill="#CBD3D1"/><text x="172" y="190" font-size="20" fill="#fff" text-anchor="middle" transform="rotate(-90 172 160)">2500 mAh</text></g>
+     <g id="spitzen"><path d="M52 330Q20 40 180 66" fill="none" stroke="#E5383B" stroke-width="4"/><path d="M308 330Q340 250 180 256" fill="none" stroke="#14282B" stroke-width="5"/></g>
+     <rect x="60" y="272" width="240" height="66" rx="9" fill="#b9cfa6" stroke="#FFB400" stroke-width="7"/><text id="mv" x="122" y="315" font-size="32" text-anchor="middle" fill="#12200f">${komma(z.v)} V</text><text x="238" y="315" font-size="32" text-anchor="middle" fill="#12200f">${Math.round(z.r)} mΩ</text>
+     <text x="20" y="372" font-size="19" fill="#fff">Im Halter: ${g} von 10</text><text x="340" y="372" font-size="19" fill="#fff" text-anchor="end">Zelle ${n+1} von ${Z.length}</text>`,380);
+    e.dataset.ok=z.ok||0;ton(880,.05,'triangle',.08);const k=$('#karte',e);let x0=null,dx=0;
+    k.onpointerdown=ev=>{x0=ev.clientX;try{k.setPointerCapture(ev.pointerId)}catch{}};k.onpointermove=ev=>{if(x0===null||sperr)return;dx=ev.clientX-x0;k.setAttribute('transform',`translate(${dx} 0) rotate(${dx/12} 180 170)`)};k.onpointerup=k.onpointercancel=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>70)wahl(dx>0);else k.setAttribute('transform','');dx=0};
+    s.knopf([['← Raus',()=>wahl(false),'rot'],['Gut →',()=>wahl(true),'gruen']])};
+  const wahl=j=>{if(sperr)return;sperr=true;const z=Z[n],k=$('#karte',s.feld);k.style.transition='transform .25s,opacity .25s';k.setAttribute('transform','');k.style.transform=`translate(${j?320:-320}px,40px)`;k.style.opacity=0;$('#spitzen',s.feld).style.opacity=0;let halt=false;
+    if(j===!!z.ok){T.ja();if(!j)s.sag(z.w,'stolz');else s.sag(['Passt!','Schöne Zelle!','Ab in den Halter.','Die ist gut.'][n%4])}else{s.patzer(j?z.w:'Die war in Ordnung! Schau auf die drei Regeln oben. Ich lege sie in den Halter.');halt=j}
+    if(z.ok)g++;n++;const w=()=>{if(!s.an)return;if(n<Z.length)zeig();else{s.sag('Zehn passende Zellen! Alle haben fast dieselbe Spannung und einen kleinen Innenwiderstand.','stolz');s.knopf([['Fertig',()=>s.fertig('Die Grenzwerte im Spiel sind Faustwerte. In echt gilt das Datenblatt deiner Zelle.')]])}};
+    if(!j||halt||!z.ok)s.knopf([['Weiter',()=>{T.klick();w()}]]);else setTimeout(w,380)};
+  s.sag('Vierzehn Zellen, zehn brauchst du. Schau auf Spannung, Innenwiderstand und Hülle. Wische oder tippe.');zeig()}
+
+// ===== PACK-RASTER, 5 Gruppen nebeneinander, 2 Zellen je Gruppe =====
+const PX=c=>40+c*70,plusVorn=c=>c%2===0;
+function setzSpiel(s){
+  let phase=0;const lage=[];for(let c=0;c<5;c++)for(let r=0;r<2;r++)lage.push({c,r,plus:Math.random()<.5,ring:false});
+  if(lage.every(z=>z.plus===plusVorn(z.c)))lage[0].plus=!lage[0].plus;lage[2].plus=lage[3].plus=true; // Gruppe 2 startet immer falsch
+  const Y=r=>125+r*72;
+  const bild=(falsch=[])=>{s.svg(`<rect x="2" y="78" width="356" height="166" rx="18" fill="#1b2a2b"/>${[0,1,2,3,4].map(c=>`<text x="${PX(c)}" y="${66}" font-size="17" text-anchor="middle" fill="#fff">Gruppe ${c+1}</text><rect x="${PX(c)-34}" y="86" width="68" height="150" rx="12" fill="${falsch.includes(c)?'#E5383B':'#0a2c2b'}"/>`).join('')}
+    ${lage.map((z,i)=>`<g data-tipp="${i}" data-plus="${+z.plus}" data-soll="${+plusVorn(z.c)}">${kopf(PX(z.c),Y(z.r),31,z.plus,z.ring)}</g>`).join('')}
+    <text x="180" y="30" font-size="19" text-anchor="middle" fill="#FFD23F">Blick auf die Vorderseite</text>
+    <g transform="translate(0 262)"><text x="180" y="18" font-size="17" text-anchor="middle" fill="#fff">${phase?'Ringe gehören auf die Pluspole':'Plan für die Vorderseite'}</text>${phase?'':[0,1,2,3,4].map(c=>`<rect x="${PX(c)-20}" y="28" width="40" height="30" rx="5" fill="#F6F3EA"/><text x="${PX(c)}" y="51" font-size="25" text-anchor="middle" fill="${plusVorn(c)?'#B51F0F':'#1d3f8a'}">${plusVorn(c)?'+':'−'}</text>`).join('')}</g>`,330);
+    $$('[data-tipp]',s.feld).forEach(g=>g.onclick=()=>{const z=lage[g.dataset.tipp];if(phase===2)return;if(!phase){z.plus=!z.plus;ton(z.plus?600:380,.07,'triangle',.1);bild()}
+      else if(!z.plus){T.nein();s.sag('Das ist der Minuspol. Die ganze flache Seite ist Minus, hier kann nichts überbrücken.','ernst')}else if(!z.ring){z.ring=true;T.klick();bild();if(lage.every(q=>q.ring||!q.plus)){phase=2;T.ja();s.sag('Alle sechs Ringe sitzen. Die Rückseite habe ich schon gemacht.','stolz');s.knopf([['Fertig',()=>s.fertig('Das Spiel zeigt den Aufbau vereinfacht. Die genaue Lage gibt in echt der Zellhalter vor.')]])}}})};
+  s.sag('Tippe Zellen an, um sie umzudrehen. Die zwei einer Gruppe zeigen <b>gleich</b>, die Nachbargruppe <b>andersherum</b>.');bild();
+  s.knopf([['Prüfen',()=>{const f=[0,1,2,3,4].filter(c=>lage.some(z=>z.c===c&&z.plus!==plusVorn(c)));if(f.length){bild(f);const g=f.some(c=>lage.filter(z=>z.c===c&&z.plus).length===1);
+     return s.patzer(g?'Halt! In einer roten Gruppe liegen Plus und Minus nebeneinander. Mit Nickelband verbunden wäre das ein direkter Kurzschluss.':'Die roten Gruppen liegen falsch herum. Vergleiche mit dem Plan.')}
+   phase=1;T.ja();s.fuss.innerHTML='';bild();s.sag('Stimmt! Jetzt die Isolierringe: Tippe auf jeden <b>Pluspol</b>.','stolz')}]])}
+
+// ===== 6. SCHWEISSEN =====
+function schweissSpiel(s){
+  let seite=0,br,ph,punkt,n,w=0,ri=1,laeuft=false,tief=.42,hoch=.68;const Y=r=>98+r*70,pl=c=>plusVorn(c)!==!!seite;
+  const soll=()=>seite?[1,3]:[0,2];
+  const bild=()=>{const gr=[];for(let c=0;c<5;){let e=c;while(e<4&&br.has(e))e++;gr.push([c,e]);c=e+1}
+    s.svg(`<text x="180" y="24" font-size="20" text-anchor="middle" fill="#FFD23F">${seite?'Rückseite':'Vorderseite'}</text><rect x="2" y="54" width="356" height="158" rx="18" fill="#1b2a2b"/>${[0,1,2,3,4].map(c=>`<text x="${PX(c)}" y="46" font-size="16" text-anchor="middle" fill="#fff">${c+1}</text>${kopf(PX(c),Y(0),30,pl(c),1)}${kopf(PX(c),Y(1),30,pl(c),1)}`).join('')}
+    ${ph||br.size?gr.filter(([a,b])=>ph||b>a).map(([a,b])=>`<rect x="${PX(a)-13}" y="${Y(0)-18}" width="${PX(b)-PX(a)+26}" height="${Y(1)-Y(0)+36}" rx="4" fill="url(#ni)" opacity=".87" stroke="#7f8d8b"/>`).join(''):''}
+    ${ph?[0,1,2,3,4].map(c=>[0,1].map(r=>{const f=c<n;return`<g fill="${f?'#3c2a1a':'none'}" stroke="${c===n?'#E5383B':'#3c2a1a'}" stroke-width="2.5" ${f||c===n?'':'opacity="0"'}><circle cx="${PX(c)-5}" cy="${Y(r)}" r="4"/><circle cx="${PX(c)+7}" cy="${Y(r)}" r="4"/></g>`}).join('')).join(''):
+      [0,1,2,3].map(i=>`<g data-tipp="${i}"><rect x="${PX(i)+12}" y="222" width="46" height="46" rx="8" fill="${br.has(i)?'#CBD3D1':'#155250'}" stroke="#fff" stroke-width="2"/><text x="${PX(i)+35}" y="252" font-size="20" text-anchor="middle" fill="${br.has(i)?'#14282B':'#fff'}">${i+1}–${i+2}</text></g>`).join('')}
+    ${ph?`<g id="mess"><rect x="20" y="246" width="320" height="38" rx="6" fill="#5d7f9c"/><rect x="${20+320*tief}" y="246" width="${320*(hoch-tief)}" height="38" fill="#2FBF71"/><rect x="${20+320*hoch}" y="246" width="${320*(1-hoch)}" height="38" rx="6" fill="#E5383B"/><text x="${20+160*tief}" y="272" font-size="18" text-anchor="middle" fill="#fff">zu schwach</text><text x="${20+160*(1+hoch)}" y="272" font-size="18" text-anchor="middle" fill="#fff">zu heiß</text><path id="nadel" d="M0 238l-9-13h18zM-2 238h4v54h-4z" fill="#FFD23F"/></g>`:`<text x="180" y="296" font-size="17" text-anchor="middle" fill="#fff">Welche Gruppen verbindest du?</text>`}`,310);
+    if(!ph)$$('[data-tipp]',s.feld).forEach(g=>g.onclick=()=>{const i=+g.dataset.tipp;br.has(i)?br.delete(i):br.add(i);T.klick();bild()})};
+  const legen=()=>{br=new Set;ph=0;laeuft=false;s.sag(seite?'Pack nach hinten gekippt: Die Pole sind vertauscht. Jetzt die <b>fehlenden</b> Verbindungen, also 2 mit 3 und 4 mit 5.':'Der Strom läuft im Zickzack: Plus von Gruppe 1 an Minus von Gruppe 2. Vorne verbinden wir <b>1–2</b> und <b>3–4</b>. Tippe sie an.');bild();s.knopf([['Band auflegen',pruef]])};
+  const pruef=()=>{const so=soll(),ok=br.size===2&&so.every(i=>br.has(i));if(ok){ph=1;n=0;T.ja();s.sag('Passt! Jetzt schweißen: Drücke „Zapp!“, wenn der Zeiger im <b>grünen</b> Feld ist.');bild();laeuft=true;return s.knopf([['Zapp!',zapp]])}
+    const drei=[0,1,2].some(i=>br.has(i)&&br.has(i+1));
+    if(drei)return s.unfall('Kurzschluss!','Drei Gruppen an einem Band: Sobald die Rückseite dazukommt, entsteht ein geschlossener Kreis ohne Gerät dazwischen. Dann fließt ein riesiger Strom und das Band glüht.',()=>{br.clear();bild()});
+    s.patzer(br.size<2?'Da fehlt noch eine Verbindung. Es sind auf dieser Seite genau zwei.':'So herum läge das Minus-Ende am falschen Platz und die Platine würde nicht passen. Vorne 1–2 und 3–4, hinten 2–3 und 4–5.');br.clear();bild()};
+  const zapp=()=>{if(!laeuft)return;const p=[...$$('svg circle',s.feld)].find(c=>c.parentNode.getAttribute('stroke')==='#E5383B'),[x,y]=p?mitte(p):mitte(s.feld);
+    if(w<tief){T.zapp();wirf(x,y,'funke',5);return s.patzer('Zu schwach! Das Band löst sich wieder. So eine „kalte“ Stelle wird später heiß. Gleich nochmal.')}
+    if(w>hoch){laeuft=false;return s.unfall('Durchgebrannt!','Zu viel Energie brennt ein Loch in den Zellboden. Elektrolyt tritt aus, die Zelle ist Müll und kann Feuer fangen. In echt übt man erst an alten, leeren Blechen.',()=>{laeuft=true;bild()},$('svg',s.feld))}
+    T.zapp();wirf(x,y,'funke',28);n++;tief=.42+seite*.03;hoch=.68-seite*.03;
+    if(n<5){s.sag(['','Sauber!','Das hält!','Schöner Punkt!','Noch einer auf dieser Seite!'][n],'stolz');bild()}else{laeuft=false;bild();$('#mess',s.feld).remove();T.ja();if(!seite){s.sag('Vorderseite fertig! Jetzt drehen wir den Pack um.','stolz');s.knopf([['Umdrehen',()=>{T.klick();seite=1;legen()}]])}else{s.sag('Fünf Gruppen, eine Kette. Dein Pack hat jetzt rund 18 Volt!','stolz');s.knopf([['Fertig',()=>s.fertig('Im Spiel genügt ein Zapp je Gruppe. In echt setzt man mehrere Punkte pro Zelle und testet durch Ziehen, ob das Band hält.')]])}}};
+  legen();s.lauf(d=>{if(!laeuft)return;w+=ri*d*(.75+n*.07+seite*.12);if(w>1){w=1;ri=-1}if(w<0){w=0;ri=1}const e=$('#nadel',s.feld);if(e){e.setAttribute('transform',`translate(${20+320*w} 0)`);s.feld.dataset.w=w}})}
+
+// ===== 7. BMS =====
+function bmsSpiel(s){
+  // Knoten: Spannung gegen das Minus-Ende. Vorne: 1-2, 3-4, 5. Hinten: 1, 2-3, 4-5
+  const K=[{x:75,y:74,n:1},{x:215,y:74,n:3},{x:320,y:74,n:5},{x:40,y:330,n:0},{x:145,y:330,n:2},{x:285,y:330,n:4}],PAD=['B−','B1','B2','B3','B4','B+'];
+  const px=i=>65+i*46;let dran=0,wahl=null;const fest=[];
+  const bild=()=>{const band=(a,b,y)=>`<rect x="${PX(a)-27}" y="${y}" width="${PX(b)-PX(a)+54}" height="44" rx="5" fill="url(#ni)"/>`;
+    s.svg(`<text x="4" y="24" font-size="17" fill="#fff">Vorderseite</text>${band(0,1,52)}${band(2,3,52)}${band(4,4,52)}<text x="4" y="380" font-size="17" fill="#fff">Rückseite</text>${band(0,0,308)}${band(1,2,308)}${band(3,4,308)}
+    <rect x="34" y="150" width="292" height="88" rx="8" fill="#157a4c" stroke="#0c5a37" stroke-width="3"/><rect x="104" y="206" width="38" height="20" fill="#111"/><rect x="258" y="206" width="38" height="20" fill="#111"/><text x="203" y="224" font-size="17" text-anchor="middle" fill="#cfeedd">BMS 5S</text>
+    ${fest.map(([p,k])=>`<path d="M${px(p)} 178C${px(p)} ${K[k].y<200?120:285} ${K[k].x} ${K[k].y<200?150:260} ${K[k].x} ${K[k].y}" fill="none" stroke="${['#14282B','#5CC8FF','#ff9ecb','#ffb060','#c9a2ff','#E5383B'][p]}" stroke-width="6" stroke-linecap="round"/>`).join('')}
+    ${PAD.map((t,i)=>`<rect x="${px(i)-17}" y="160" width="34" height="32" rx="4" fill="${i===dran?'#FFD23F':fest.some(f=>f[0]===i)?'#2FBF71':'#d5b25a'}"/><text x="${px(i)}" y="183" font-size="19" text-anchor="middle" fill="#14282B">${t}</text>`).join('')}
+    ${K.map((k,i)=>`<g data-tipp="${i}" data-n="${k.n}"><rect x="${k.x-34}" y="${k.y-30}" width="68" height="60" fill="transparent"/><circle cx="${k.x}" cy="${k.y}" r="15" fill="${fest.some(f=>f[1]===i)?'#2FBF71':wahl===i?'#FFD23F':'#24393b'}" stroke="#fff" stroke-width="3"/></g>`).join('')}
+    <rect x="222" y="${250}" width="116" height="42" rx="7" fill="#b9cfa6" stroke="#FFB400" stroke-width="5"/><text x="280" y="280" font-size="26" text-anchor="middle" fill="#12200f">${wahl===null?'–,–– V':komma(K[wahl].n*3.55)+' V'}</text>`,388);
+    $$('[data-tipp]',s.feld).forEach(g=>g.onclick=()=>{const i=+g.dataset.tipp;if(dran>5||fest.some(f=>f[1]===i))return;wahl=i;ton(420+K[i].n*80,.08,'triangle',.1);bild();s.fuss.firstChild.disabled=false})};
+  const text=()=>s.sag(dran===0?'Tippe einen Punkt an, das Messgerät zeigt seine Spannung. <b>B−</b> ist das Minus-Ende: Wo steht 0 Volt?':`Kabel <b>${PAD[dran]}</b> gehört ans Ende von Gruppe ${dran}. Jede Gruppe hat 3,55 V. Welcher Punkt hat also ${dran===1?'eine Gruppe':dran+' Gruppen'} Spannung?`);
+  const an=()=>{if(wahl===null)return;if(K[wahl].n!==dran){const v=wahl;wahl=null;return s.unfall('Platine verschmort!',`Kabel ${PAD[dran]} erwartet ${komma(dran*3.55)} V. An diesem Punkt liegen ${komma(K[v].n*3.55)} V. Falsch sortierte Messkabel sind einer der häufigsten Gründe für ein totes BMS.`,()=>{bild();text();kn()},$('svg',s.feld))}
+    fest.push([dran,wahl]);wahl=null;dran++;T.ja();bild();if(dran<6){text();kn()}else{s.sag('Alle sechs Leitungen sitzen! Das BMS sieht jetzt jede Gruppe einzeln und schaltet ab, wenn eine aus der Reihe tanzt.','stolz');s.knopf([['Fertig',()=>s.fertig('Manche Platinen haben eine andere Reihenfolge oder Beschriftung. In echt gilt immer der Anschlussplan der Platine.')]])}};
+  const kn=()=>{const[b]=s.knopf([[`${PAD[dran]} hier anschließen`,an]]);b.disabled=wahl===null};
+  bild();text();kn()}
+
+// ===== 8. PRÜFEN =====
+function pruefSpiel(s){
+  const F=[...misch([{g:[3.55,3.55,3.56,3.55,3.55],a:17.76,t:21,ok:1,w:'Alle Gruppen gleich, kühl, richtige Gesamtspannung. Der darf ans Ladegerät!'},{g:[3.55,3.55,3.18,3.55,3.55],a:17.38,t:21,w:'Gruppe 3 hängt mit 3,18 V hinterher. Da ist eine Zelle schwach oder eine Schweißstelle schlecht. Stopp und suchen!'},{g:[3.55,3.55,3.55,3.55,3.55],a:17.75,t:47,w:'47 Grad, obwohl nichts angeschlossen ist? Da fließt heimlich Strom. Nach draußen damit und Abstand halten!'},{g:[3.55,3.56,3.55,3.55,3.55],a:0,t:21,w:'Zellen gut, aber am Ausgang 0 Volt. Entweder sperrt das BMS oder eine Leitung fehlt. Nicht freigeben, erst die Ursache finden.'}]),{g:[4.19,4.2,4.19,4.19,4.2],a:20.97,t:27,ok:1,nach:1,w:'Voll geladen: 5 × 4,2 V sind rund 21 Volt. Handwarm beim Laden ist normal. Freigabe!'}];let n=0;
+  const zeig=()=>{const f=F[n];s.sag(f.nach?'Der gute Akku war am Ladegerät. So sieht er jetzt aus. Darf er in den Schrauber?':`Akku ${n+1} von 4 liegt auf dem Prüftisch. Freigeben oder Stopp?`);s.feld.innerHTML=`<div style="width:100%"><div class="lcd"><div class="gross"><span>Ausgang</span><span>${komma(f.a)} V</span></div>${f.g.map((v,i)=>`<div><span>Gruppe ${i+1}</span><span>${komma(v)} V</span></div>`).join('')}<div class="gross" style="border:0;border-top:2px solid #12200f44"><span>Temperatur</span><span>${f.t} °C</span></div></div></div>`;s.feld.dataset.ok=f.ok||0;
+    s.knopf([['Stopp',()=>wahl(0),'rot'],['Freigeben',()=>wahl(1),'gruen']])};
+  const wahl=j=>{const f=F[n],w=()=>{n++;if(n===4)laden();else if(n<5)zeig();else schraub()};if(j===(f.ok||0)){T.ja();s.sag(f.w,'stolz')}else if(j)return s.unfall('Zu früh freigegeben!',f.w,w);else s.patzer('Den hättest du nehmen können. '+f.w);s.knopf([['Weiter',()=>{T.klick();w()}]])};
+  const laden=()=>{s.sag('Der gute Akku soll zum ersten Mal laden. Wo und wann?');s.feld.innerHTML='';const o=misch([['Nachts im Flur, dann stört es keinen',0,'Der Flur ist dein Fluchtweg, und nachts merkst du ein Feuer zu spät. Beides zusammen ist lebensgefährlich.'],['Auf Steinboden, nichts Brennbares daneben, ich bleibe dabei',1,'Genau so. Und auch danach nie unbeaufsichtigt laden.'],['Auf dem Sofa, da liegt er weich',0,'Polster brennen sofort und stauen die Wärme.']]);
+    const b=s.knopf(o.map(([t,k,w])=>[t,()=>{if(!k)return s.unfall('Schlechter Platz!',w,laden);T.ja();s.sag(w,'stolz');s.knopf([['Laden',()=>{T.klick();zeig()}]])},'leise']));b.forEach(x=>x.style.flexBasis='100%')};
+  const schraub=()=>{let k=0,t=0,an=false,perfekt=0;s.sag('Dein Akku im Einsatz! Halte den Knopf und lass los, wenn die Schraube <b>bündig</b> ist.');
+    const bild=()=>{const y=60+t*90;s.svg(`<rect x="20" y="230" width="320" height="110" fill="#c98f4e"/><path d="M20 255q80-14 160 0t160 0M20 300q80 14 160 0t160 0" fill="none" stroke="#a06c32" stroke-width="4"/>${[...Array(k)].map((_,i)=>`<rect x="${50+i*34}" y="228" width="20" height="5" fill="#777"/>`).join('')}
+      <g transform="translate(270 ${y-60})"><path d="M-9 130h18v14h-18z" fill="#dfe5e3"/><path d="M-4 144h8v${70}l-4 10-4-10z" fill="#aab5b3"/><g stroke="#76827f" stroke-width="2">${[0,1,2,3,4,5].map(i=>`<path d="M-7 ${153+i*10}l14 5"/>`).join('')}</g><path d="M-5 100h10v30h-10z" fill="#566"/><path d="M-22 60h44v40h-44z" fill="#22312f"/><path d="M-34-40h68q8 0 8 8v92h-84v-92q0-8 8-8z" fill="#2a8f96"/><path d="M-42 0h-60v34h60zM-118-10h20v54h-20z" fill="#22312f"/></g>
+      <rect x="265" y="230" width="10" height="${Math.max(0,Math.min(100,t*90))}" fill="#8a5a26" opacity=".0"/><text x="30" y="60" font-size="24" fill="#fff">Schraube ${Math.min(k+1,5)} von 5</text><text x="30" y="88" font-size="19" fill="#FFD23F">${perfekt} × perfekt</text>`,345);s.feld.dataset.t=t};
+    bild();const[b]=s.knopf([['Schrauben (halten)',null]]);b.id='halt';b.style.touchAction='none';b.oncontextmenu=e=>e.preventDefault();b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch{}if(k<5)an=true};b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&k<5)an=true};
+    const los=()=>{if(!an)return;an=false;if(t<.95)return s.sag('Sie steht noch raus. Weiter halten!');const p=t<=1.09;if(p){perfekt++;T.ja();const[x,y]=mitte(s.feld);wirf(x+80,y+40,'funke',12)}else T.nein();s.sag(p?'Bündig, perfekt!':'Etwas zu tief. Macht nichts!',p?'stolz':'froh');k++;t=0;bild();if(k===5){s.sag(`Fünf Schrauben, ${perfekt} davon perfekt. Dein Akku läuft!`,'stolz');T.sieg();s.knopf([['Fertig',()=>s.fertig('Beobachte einen neuen Akku die ersten Ladungen genau. Baufehler zeigen sich oft erst nach Stunden oder Tagen.')]])}};b.onpointerup=b.onpointercancel=b.onkeyup=los;
+    let p=0;s.lauf(d=>{if(an){t=Math.min(1.35,t+d*(.62+k*.09));if((p+=d)>.06){p=0;ton(120+t*70,.06,'sawtooth',.05)}bild()}})};
+  zeig()}
+
+// ===== 9. KASSENSTURZ =====
+const ORIGINAL=64,NACHBAU=16;
+function kasseSpiel(s){s.feld.classList.add('lauf');const W=summe('w'),M=summe('m'),rest=M-50;
+  s.sag(`Ein originaler Makita-Akku mit 18 V und 5 Ah kostet ab rund ${ORIGINAL} €. Was kostet dein erster Selbstbau, mit allem Werkzeug?`);
+  const ri=M+W;s.feld.innerHTML='';const an=s.knopf([40,100,ri].map(z=>['Etwa '+Math.round(z/10)*10+' €',()=>{if(z===ri){T.ja();rechne(true)}else{s.fehler++;T.nein();rechne(false)}},'leise']));an.forEach(b=>b.style.flexBasis='100%');
+  function rechne(ok){s.sag((ok?'Richtig! ':'Es ist mehr: ')+`${M} € Material plus ${W} € Werkzeug sind ${ri} €. Schieb die Regler: Ab wann lohnt es sich?`,ok?'stolz':'ernst');
+    s.feld.innerHTML=`<div class="karte"><label for="r1">Anzahl gebauter Akkus: <b id="a1"></b></label><input id="r1" type="range" min="1" max="20" value="1"><label for="r2">Preis je Zelle: <b id="a2"></b></label><input id="r2" type="range" min="3.5" max="8" step=".5" value="5"><div id="bal"></div><p id="fazit" style="margin:8px 0 0"></p></div>`;
+    const z=()=>{const n=+$('#r1').value,p=+$('#r2').value,mat=p*10+rest,je=mat+W/n;$('#a1').textContent=n;$('#a2').textContent=komma(p)+' €';const mx=Math.max(je,ORIGINAL);
+      $('#bal').innerHTML=[['Selbstbau, je Akku',je,'#D9431C'],['Original von Makita',ORIGINAL,'#1b6865'],['Billiger Nachbau ohne Marke',NACHBAU,'#6d7f7d']].map(([t,v,f])=>`<div class="balken"><span><span>${t}</span><b>${euro(v)}</b></span><i style="width:${v/mx*100}%;background:${f}"></i></div>`).join('');
+      $('#fazit').innerHTML=mat>=ORIGINAL?`Allein das Material kostet ${euro(mat)}. Damit wird der Selbstbau nie billiger als das Original, egal wie viele du baust.`:`Material: ${euro(mat)} je Akku.`};
+    $('#r1').oninput=$('#r2').oninput=z;z();
+    s.knopf([['Ich habe es verstanden',()=>{s.sag('Ehrliches Fazit: Beim Makita-Akku lohnt sich der Selbstbau nur zum Lernen. Und Vorsicht bei Nachbauten: Käufer berichten, dass oft weniger als 5 Ah drinstecken.','ernst');s.knopf([['Fertig',()=>s.fertig('Beim großen Fatbike-Akku sieht die Rechnung anders aus, das Risiko aber auch. Das rechnen wir in Etappe 2 durch.')]])}]])}}
+
+// ===== NACHSCHLAGEN =====
+function lexikon(){karte(`<h2>Lexikon</h2><dl>${[['Volt (V)','Der Druck, mit dem der Strom drückt.'],['Ampere (A)','Wie viel Strom gerade fließt.'],['Amperestunden (Ah)','Der Tankinhalt. 5 Ah liefern eine Stunde lang 5 Ampere.'],['Wattstunden (Wh)','Die ganze Energie: Volt mal Amperestunden. 18 V × 5 Ah = 90 Wh.'],['18650','Baugröße der Zelle: 18 mm dick, 65 mm lang.'],['5S2P','5 Gruppen in Reihe (S wie seriell), je 2 Zellen parallel (P). Zusammen 10 Zellen.'],['BMS','Batterie-Management-System. Überwacht jede Gruppe und schaltet bei Gefahr ab.'],['Innenwiderstand (mΩ)','Wie stark eine Zelle bremst. Je kleiner, desto gesünder.'],['Nickelband','Dünner Metallstreifen, der die Zellen verbindet.'],['Kaptonband','Klebeband, das Hitze aushält und isoliert.'],['Thermisches Durchgehen','Die Zelle heizt sich selbst immer weiter auf und kann brennen. Kaum zu stoppen.']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`,[['Schließen']])}
+function notfall(){karte(`<h2>Wenn ein echter Akku raucht oder brennt</h2><p><b>1. Alle raus.</b> Der Rauch ist giftig. Tür hinter dir zu.</p><p><b>2. 112 rufen.</b> Sag dazu, dass ein Lithium-Akku brennt und wie groß er ist.</p><p><b>3. Nicht selbst löschen,</b> vor allem nicht bei großen Akkus wie am E-Bike. Wasser kühlt zwar, aber das ist Sache der Feuerwehr.</p><p><b>4. Danach wachsam bleiben.</b> Ein Akku kann Stunden später wieder zünden.</p><p><b>Nur auffällig, noch kein Rauch?</b> Warm, aufgebläht oder verbeult: nicht laden, nach draußen, mit Sand umhüllen und fachgerecht entsorgen lassen.</p>`,[['Schließen']])}
+function hinweise(e){if(e&&e.type==='keydown'&&e.key!=='Enter')return;karte(`<h2>Hinweise</h2><p><b>Preise:</b> gerundete Richtwerte vom ${PREISSTAND}. Zellen, Gehäuse-Set, Nickelband, Schweißgerät und fertige Akkus stammen aus deutschen Onlineshops und Preisvergleichen. Messgeräte, Isolierung, Schutz und Sandeimer sind geschätzt.</p><p><b>Vereinfacht:</b> weniger Schweißpunkte, schematische Lage der Zellen, Faustwerte beim Sortieren.</p><p><b>Datenschutz:</b> Dein Spielstand bleibt auf diesem Gerät. Keine Werbung, kein Tracking.</p><p>Makita ist eine Marke ihres Inhabers. Dieses Spiel hat nichts mit der Firma zu tun.</p>`,[['Schließen'],['Spielstand löschen',()=>karte('<h2>Wirklich löschen?</h2><p>Alle Sterne und der Unfallzähler sind dann weg.</p>',[['Behalten'],['Ja, löschen',()=>{stand={sterne:{},unfaelle:0,ton:stand.ton,gelesen:true};merke();start()},'rot']]),'leise']])}
+
+start();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Akku-Werkstatt",
+  "short_name": "Akku-Werkstatt",
+  "description": "Lernspiel: Wie wird ein Lithium-Akku gebaut?",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0E3B3A",
+  "theme_color": "#0E3B3A",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
