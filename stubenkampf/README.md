@@ -1,6 +1,6 @@
 # Stubenkampf
 
-2D-Kampfspiel in Pixel-Art im Stil der Spielhallen der frühen 90er. Zehn eigene Figuren kämpfen in fünf Arenen: in der weihnachtlichen Stube, auf dem Frühstückstisch, am Eierbüdchen, vor der Haustür und am Parktor.
+2D-Kampfspiel in Pixel-Art im Stil der Spielhallen der frühen 90er. Zwölf eigene Figuren kämpfen in fünf Arenen: in der weihnachtlichen Stube, auf dem Frühstückstisch, am Eierbüdchen, vor der Haustür und am Parktor.
 
 **Spielen:** https://kizentrale1984-boop.github.io/meine-apps/stubenkampf/
 
@@ -17,17 +17,19 @@
 | Leichter Schlag, schwerer Schlag, Tritt | F, G, H | 1, 2, 3 |
 | Spezial 1, Spezial 2 | R, T | 4, 5 |
 | Superangriff | Z | 6 |
+| Zweiter Superangriff (nur Elias) | U | 7 |
 | Block | Leertaste | 0 oder rechte Umschalttaste |
 
 P oder Esc: Pause. V: Vollbild. Grün umrandete Knöpfe heißen: Der Angriff reicht bis zum Gegner.
 
 - **Superangriff:** geht, sobald der blaue Balken unter dem Leben voll ist.
+- **Durchatmen:** Nach drei leichten Schlägen geht kurz (etwa eine Dreiviertelsekunde) kein leichter Schlag. So kann der Gegner kontern. Alle anderen Angriffe gehen weiter.
 - **Nachsetzen:** leicht, schwer, Spezial, Super schnell hintereinander, wenn der Schlag trifft.
 - **Werfen:** ganz nah heran, Laufrichtung plus schwerer Schlag. Geht durch den Block.
 - **Sprint:** zweimal kurz nach vorn. Zweimal zurück gibt einen Satz nach hinten.
 - **Unten durch:** Fußfeger und Brunos Beben nur geduckt blocken. Sprungangriffe nur im Stehen blocken.
 - **Geschenke:** Herz = Leben, Stern = Kraft, Punsch = kurze Zeit stärker. In den Optionen abschaltbar.
-- **Gamepad:** Stick bewegen, X leicht, Y schwer, A Tritt, B Spezial 1, RB Spezial 2, RT Super, LB/LT Block.
+- **Gamepad:** Stick bewegen, X leicht, Y schwer, A Tritt, B Spezial 1, RB Spezial 2, RT Super, rechter Stick gedrückt: zweiter Super (Elias), LB/LT Block.
 
 ## Figuren
 
@@ -40,8 +42,10 @@ P oder Esc: Pause. V: Vollbild. Grün umrandete Knöpfe heißen: Der Angriff rei
 | Erna | Oma mit Nudelholz | Wollknäuel | Nudelholz-Wirbel | Kaffeekränzchen |
 | Hugo | Küchenroboter | Toastschuss | Staubsauger | Kurzschluss |
 | Nia | Capoeira | Kokosnuss | Radschlag | Wirbelsturm |
-| Elias | Der Fahrer | Reifenroller | Fatbike-Rausch | Wheelie |
+| Elias | Der Fahrer | Reifenroller | Fatbike-Rausch | zur Wahl: Wheelie (Knopf FATBIKE) oder China-Böller |
 | Melena | Die Meisterin | Pokal-Bumerang (kommt zurück und trifft noch einmal) | Pokalwirbel | Goldpokal |
+| Amelie | Die Farbkünstlerin | Farbbeutel | Haarwirbel | Farbexplosion, danach neue Haarfarbe |
+| Sabrina | Die Fürsorgliche | Luftkuss | Schalwurf | Erdrückende Liebe |
 | Krampus | Endgegner, wählbar nach dem ersten Sieg | Höllenkohle | Krampussprung | Krampusnacht |
 
 ## Spielarten
@@ -105,6 +109,8 @@ Drei oder vier Handys, alle gleichzeitig gegen den Riesen-Krampus. Eigener Punkt
 - Hat einer den Krampus freigespielt, dürfen ihn in diesem Modus beide wählen. Runde und Geschenke richten sich nach den Optionen von Handy 1.
 
 ## Stand
+
+Version 2.7 (31.12.2026): zwei neue Figuren, Amelie und Sabrina. Elias hat zwei Superangriffe zur Wahl. Behoben: Mit schnellen leichten Schlägen konnte man den Gegner endlos festhalten. Bisher nur im simulierten Browser geprüft, auch mit zwei und vier verbundenen Geräten. Alle Handys brauchen dieselbe Fassung.
 
 Version 2.6 (27.12.2026): „Alle zusammen“, drei oder vier Handys gleichzeitig. Bisher nur mit vier simulierten Handys geprüft. Alle Handys brauchen dieselbe Fassung.
 
