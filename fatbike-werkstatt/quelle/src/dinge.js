@@ -70,7 +70,7 @@ function bikeGeo(f){const k=new Kit();BAU.rahmen(k,f);for(const t of['gabel','el
 // Fatbike nach n Arbeitsschritten (1 = roher Rahmen ... 8 = fertig)
 export const bikeStufe=(n,f)=>ca('st'+n+(n>1?f:''),()=>{const k=new Kit();BAU.rahmen(k,n>1?f:'#aab4c4');for(let i=2;i<n;i++)BAU[FOLGE[i]](k,f);return k.geo();});
 const FELGE=['#ffb52e','#ff5d5d','#f4f4f8','#4aa3ff'];
-export class Rad extends THREE.Group{constructor(f){super();this.farbe=f;this.add(mk(ca('bk'+f,()=>bikeGeo(f))));const fc=FELGE[Math.random()*4|0];this.w=[];this.t=[];for(const x of[A,-A]){const g=new THREE.Group();g.position.set(x,Y,0);g.add(mk(ca('fe'+fc,()=>felgeGeo(fc))));const t=reifen();g.add(t);this.add(g);this.w.push(g);this.t.push(t);}this.ak=akku();this.ak.position.set(-.34,.545,0);this.add(this.ak);}
+export class Rad extends THREE.Group{constructor(f){super();this.farbe=f;this.add(mk(ca('bk'+f,()=>bikeGeo(f))));const fc=FELGE[Math.random()*4|0];this.w=[];this.t=[];for(const x of[A,-A]){const g=new THREE.Group();g.position.set(x,Y,0);g.add(mk(ca('fe'+fc,()=>felgeGeo(fc))));const t=mk(ca('rl',()=>reifenGeo(1)));g.add(t);this.add(g);this.w.push(g);this.t.push(t);}this.ak=akku();this.ak.position.set(-.34,.545,0);this.add(this.ak);}
   platt(){this.t[0].scale.set(.9,.9,1.12);this.rotation.z=-.035;}
   ohneReifen(){this.t[0].visible=false;}neuReifen(){this.t[0].visible=true;this.t[0].scale.setScalar(1);}
   setzeFarbe(f){this.farbe=f;this.children[0].geometry=ca('bk'+f,()=>bikeGeo(f));}
@@ -87,6 +87,9 @@ export function tresen(){const k=new Kit();k.box(3.3,1.0,.85,'#7c3cf2',0,.05,0,.
 export function hebebuehne(c){const k=new Kit();k.box(2.5,.12,1.05,S2,0,0,0,.05);k.box(2.36,.05,.92,c,0,.1,0,.03);k.cyl(.13,.16,.3,M,-.1,.28,0);k.box(1.0,.09,.42,S,-.02,.4,0,.04);for(const x of[-.3,.24])for(const z of[-.24,.24])k.box(.1,.16,.06,c,x,.44,z,.02);return k.mesh();}
 export function werkbank(){const k=new Kit();k.box(2.6,.13,.85,'#e0a15a',0,.9,0,.05);for(const x of[-1.1,1.1]){k.box(.34,.9,.7,'#f0372a',x*.94,0,0,.05);for(let i=0;i<3;i++){k.box(.28,.2,.03,'#ff7468',x*.94,.1+i*.26,.35,.02);k.box(.14,.035,.03,'#ffffff',x*.94,.19+i*.26,.37,.01);}}
   k.box(.55,.26,.3,'#1f73f5',-.7,1.03,.05,.06);k.rod([-.85,1.36,.05],[-.55,1.36,.05],.025,M);k.box(.24,.18,.2,S2,.75,1.03,0,.04);k.box(.3,.09,.09,M,.75,1.2,0,.03);k.box(.3,.09,.09,M,.75,1.2,.14,.03);k.rod([.05,1.06,.1],[.4,1.06,.2],.03,M);k.cyl(.09,.09,.18,'#ffc93c',.1,1.12,-.2);return k.mesh();}
+export function schreibtisch(){const k=new Kit();k.box(2.0,.12,.85,'#ffffff',0,.86,0,.05);for(const x of[-.82,.82])k.box(.26,.88,.74,'#7c3cf2',x,0,0,.05);k.box(1.5,.5,.06,'#9a62ff',0,.3,-.3,.03);
+  for(const x of[-.42,.3]){k.box(.66,.44,.06,S,x,1.08,-.2,.03);k.box(.58,.36,.02,x<0?'#5fe0ff':'#7dffb0',x,1.12,-.165,.01);k.box(.08,.14,.08,S,x,.96,-.2,.02);}for(let i=0;i<4;i++)k.box(.07,.06+i*.055,.01,'#1fae57',.14+i*.11,1.15,-.15,.003);
+  k.box(.6,.035,.2,'#dfe5ee',-.1,.98,.2,.015);k.cyl(.07,.06,.13,'#ff4b2e',.78,1.04,.12);k.box(.3,.06,.22,'#ffae00',-.78,.98,.1,.02,.2);return k.mesh();}
 export function werkzeugwand(){const k=new Kit();k.box(2.9,1.35,.07,'#fff4de',0,0,0,.04);k.box(3.05,.09,.1,'#ff9f2e',0,-.05,0,.03);k.box(3.05,.09,.1,'#ff9f2e',0,1.32,0,.03);
   const z=.09;k.rod([-1.2,.3,z],[-1.2,.95,z],.045,M);k.add(new THREE.TorusGeometry(.1,.045,8,16,Math.PI*1.45),M,-1.2,1.05,z,0,0,-.95);k.rod([-.8,.3,z],[-.8,.8,z],.055,'#f0372a');k.box(.36,.17,.12,S2,-.8,.84,z,.04);
   k.rod([-.35,.72,z],[-.35,1.1,z],.028,M);k.rod([-.35,.34,z],[-.35,.66,z],.065,'#ffae00');k.rod([-.05,.72,z],[-.05,1.1,z],.028,M);k.rod([-.05,.34,z],[-.05,.66,z],.065,'#12b886');k.add(new THREE.TorusGeometry(.24,.05,10,28),S,.42,.75,z);k.add(new THREE.TorusGeometry(.16,.03,10,28),M,.42,.75,z);

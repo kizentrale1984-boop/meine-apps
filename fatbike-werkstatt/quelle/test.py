@@ -4,7 +4,8 @@ W,H=412,880
 BOT='''
 window.stopp=1;const t=__t;window.prot=[];window.bot=(sek,stop)=>{const dt=1/30;let n=0;for(let i=0;i<sek*30;i++){const p=t.sp.position,A=t.G.frei,FB=t.FB,has=w=>t.sp.stapel.some(o=>o.userData.t===w),vor=Object.keys(A).length;let z=t.ziel(),ruhe=false;
  const pad=t.felder.filter(f=>t.G.geld>=f.o.p-(t.gezahlt[f.o.id]||0)).sort((a,b)=>a.o.p-b.o.p)[0];
- if(pad)z=[pad.o.x,pad.o.z];
+ const bk=A.buero&&!pad?Object.keys(t.BUE).filter(k=>(!t.BUE[k].ab||A[t.BUE[k].ab])&&(t.G.bue[k]||0)<10&&t.buePreis(k)*1.5<t.G.geld).sort((a,b)=>t.buePreis(a)-t.buePreis(b))[0]:null;const auf=document.querySelector('#auftrag.fertig');if(auf){auf.click();window.nAuf=(window.nAuf||0)+1;}const wi=document.querySelector('#wieder');if(!wi.hidden)document.querySelector('#holen').click();
+ if(pad)z=[pad.o.x,pad.o.z];else if(bk){z=[t.BZ.x,t.BZ.z];const g=[...document.querySelectorAll('#buero.an .gut')][Object.keys(t.BUE).filter(k=>(!t.BUE[k].ab||A[t.BUE[k].ab])&&(t.G.bue[k]||0)<10&&t.buePreis(k)<=t.G.geld).indexOf(bk)];if(g)g.click();}
  else if(FB.offen&&(t.G.zeit%90)<62){const v=FB.an.find(a=>has(a.q.w)&&a.n+a.unter<6);if(v)z=[v.q.pad.x,v.q.pad.z];else if(FB.kasse.n>10)z=[FB.kasse.p.x,FB.kasse.p.z];else{const a=[...FB.an].sort((a,b)=>a.n+a.unter-b.n-b.unter)[0];const o=t.LAGERORT[a.q.w];z=[o.x,o.z];if(t.sp.stapel.length+t.sp.unterwegs>=t.sp.kap&&!t.sp.stapel.some(o=>o.userData.t!==a.q.w))z=[a.q.pad.x,a.q.pad.z];}}
  else{const fix=t.staende.find(s=>s.offen&&s.da&&s.kunde&&s.nah(p)&&(!s.braucht.length||s.einbau)&&!t.mechs.some(m=>m.job===s));const k=t.staende.filter(s=>s.kasse.n>5).sort((a,b)=>b.kasse.n-a.kasse.n)[0];
   if(fix){z=null;ruhe=true;}else{const ok=t.staende.find(s=>s.offen&&s.da&&s.kunde&&!t.mechs.some(m=>m.job===s)&&(!s.braucht.length||s.braucht.some(has)));const s=t.staende.find(s=>s.offen&&s.da&&s.braucht.length&&!t.mechs.some(m=>m.job===s));

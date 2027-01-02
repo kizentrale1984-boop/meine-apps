@@ -67,12 +67,12 @@ export function fabrik(C){
   const platzIn=(a,n)=>V(a.q.kiste.x,.52+n*Math.min(D.wareH(a.q.w),.2),a.q.kiste.z);
   const rein=a=>{const o=D.ware(a.q.w);o.scale.setScalar(.72);o.position.copy(platzIn(a,a.n));o.rotation.y=a.q.rot;fb.g.add(o);a.wa.push(o);a.n++;};
   fb.voll=6;
-  fb.geben=(f,a)=>{if(a.n+a.unter>=fb.voll)return false;a.unter++;if(!gib(f,a.q.w,platzIn(a,a.n+a.unter-1),()=>{a.unter--;rein(a);if(f===C.sp())klang.plopp(.9);})){a.unter--;return false;}return true;};
+  fb.geben=(f,a)=>{if(a.n+a.unter>=fb.voll)return false;a.unter++;if(!gib(f,a.q.w,platzIn(a,a.n+a.unter-1),()=>{a.unter--;rein(a);if(f===C.sp()){klang.plopp(.9);G.mat++;}})){a.unter--;return false;}return true;};
   fb.beiStation=(p,a)=>Math.abs(p.x-a.q.pad.x)<a.q.pw/2+.35&&Math.abs(p.z-a.q.pad.z)<a.q.pd/2+.35;
   // Kaeufer warten draussen
   const wo=i=>[9.4-i*1.5,9.35];
   function neuerKaeufer(i){const k=new Kunde({kauf:true});k.f.position.set(i*-2+2,0,10.2);k.rad.visible=false;k.art='warten';fb.kaeufer.push(k);k.da=false;k.gehe([[wo(i)[0]-1,10.1],wo(i)],()=>{k.da=true;});k.blick=.5;k.kp=i;}
-  function verkaufen(w){const wert=ST[w.stufe-1].wert,q=V(10.6,1,6.4);fb.verkauft++;G.fab=(G.fab||0)+1;const n=Math.round(wert/20);for(let i=0;i<n;i++)C.spaeter(.25+i*.022,()=>fliege(C.scheinE(),q,V(fb.kasse.p.x,.1+Math.min(fb.kasse.n,60)*.015,fb.kasse.p.z),.38,()=>fb.kasse.set(fb.kasse.n+1),1.3));
+  function verkaufen(w){const wert=Math.round(ST[w.stufe-1].wert*C.fak('fab')/20)*20,q=V(10.6,1,6.4);fb.verkauft++;G.fab=(G.fab||0)+1;const n=Math.round(wert/20);C.zahle(fb.kasse,q,n,.25);
     if(C.nah(10,5,12)){klang.spiel('kasse');konfetti(10.6,1.4,5.8,w.stufe===8?40:14);}
     const k=w.stufe===8?fb.kaeufer.find(k=>k.da):null;
     if(k){fb.kaeufer.splice(fb.kaeufer.indexOf(k),1);fb.weg.push(k);scene.remove(w.m);k.rad.setzeFarbe(w.f);k.rad.visible=true;k.f.position.set(10.6,.5,6.2);k.f.rotation.y=0;k.art='fahren';k.f.play('Sit_Chair_Idle',.05);k.f.pose='fahren';k.f.pw=1;k.v=1.2;k.blick=null;k.gehe([[10.6,8.4],[11.6,10.0],[14,10.3],[38,10.4]],()=>{fb.weg.splice(fb.weg.indexOf(k),1);k.weg_();});
@@ -116,4 +116,4 @@ export function fabrik(C){
     l.play(l.geht?'Walking_A':'Idle',.15,l.geht?l.geht/1.7:1);stapelWeiter(l,dt,l.geht);l.update(dt);}
   fb.werk=werk;return fb;}
 // gemeinsame Laufhilfe: folgt einem Weg um Hindernisse herum
-export function laeufer(f,weg,tempo=3){f.folge=(x,z,dt)=>{const k=x+'|'+z;if(!f.pfad||f.pk!==k){f.pfad=weg(f.position,{x,z});f.pk=k;}let n=f.pfad[0];if(!n)return true;const dx=n.x-f.position.x,dz=n.z-f.position.z,d=Math.hypot(dx,dz);if(d<(f.pfad.length>1?.25:.08)){f.pfad.shift();if(!f.pfad.length)return true;f.geht=tempo;return false;}const s=Math.min(d,tempo*dt);f.position.x+=dx/d*s;f.position.z+=dz/d*s;f.rotation.y=angLerp(f.rotation.y,Math.atan2(dx,dz),1-Math.exp(-dt*10));f.geht=tempo;return false;};}
+export function laeufer(f,weg,tempoF){f.folge=(x,z,dt)=>{const tempo=tempoF();const k=x+'|'+z;if(!f.pfad||f.pk!==k){f.pfad=weg(f.position,{x,z});f.pk=k;}let n=f.pfad[0];if(!n)return true;const dx=n.x-f.position.x,dz=n.z-f.position.z,d=Math.hypot(dx,dz);if(d<(f.pfad.length>1?.25:.08)){f.pfad.shift();if(!f.pfad.length)return true;f.geht=tempo;return false;}const s=Math.min(d,tempo*dt);f.position.x+=dx/d*s;f.position.z+=dz/d*s;f.rotation.y=angLerp(f.rotation.y,Math.atan2(dx,dz),1-Math.exp(-dt*10));f.geht=tempo;return false;};}

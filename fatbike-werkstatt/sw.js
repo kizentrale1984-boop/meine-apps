@@ -2,7 +2,7 @@
 // Alle Apps in diesem Repository teilen sich den Speicher des Browsers.
 // Deshalb räumt diese Datei nur Speicher auf, deren Name mit "fatbike-werkstatt-" beginnt.
 // Bei jeder neuen Fassung die Nummer erhöhen.
-const CACHE = "fatbike-werkstatt-v2";
+const CACHE = "fatbike-werkstatt-v3";
 const FILES = ["./", "musik.mp3", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png", "icon-180.png"];
 
 self.addEventListener("install", e => {

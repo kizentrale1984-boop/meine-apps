@@ -8,9 +8,13 @@
 - Finger aufs Bild legen und ziehen (PC: Maus oder Pfeiltasten). Stehen bleiben heißt arbeiten, kassieren oder freischalten.
 - Menü oben rechts: Musik, Töne, als App installieren, neu anfangen, Quellenangaben.
 
-## Stand: Version 2 (02.01.2027)
-- **Werkstatt:** Reifen und Akkus tauschen, 6 Ausbauten.
-- **Fabrik** (ab 1.500 €, wenn die Werkstatt fertig ist): Rahmenbau, Lackiererei, Gabel & Lenker, Motor-Räder, Akkubau, Elektronik, Bremsen & Kette, Endkontrolle. Dazu Helfer und Verbesserungen.
+## Stand: Version 3 (02.01.2027)
+- **Werkstatt:** Reifen und Akkus tauschen, 7 Ausbauten.
+- **Fabrik** (ab 1.500 €, wenn der Mechaniker da ist): Rahmenbau, Lackiererei, Gabel & Lenker, Motor-Räder, Akkubau, Elektronik, Bremsen & Kette, Endkontrolle. Dazu Helfer und Verbesserungen.
+- **Aufträge** oben links: erledigen, antippen, Belohnung bekommen. Es kommen immer neue nach.
+- **Büro** (350 €): Lohn, Helfer-Tempo, Goldkunden und Fatbike-Preis in je 10 Stufen verbessern.
+- **Goldkunden** mit Stern zahlen dreimal so viel.
+- **Pause:** Helfer verdienen weiter, während das Spiel zu ist (höchstens für 60 Minuten).
 - Der Spielstand liegt nur auf dem jeweiligen Gerät im Browser. Nach dem ersten Laden geht das Spiel auch ohne Internet.
 
 ## Quellen und Lizenzen
@@ -20,4 +24,4 @@
 - Schrift: Baloo 2 (SIL Open Font License, siehe `SCHRIFT-LIZENZ.txt`)
 
 ## Ändern
-`index.html` nie von Hand ändern. Sie wird aus dem Ordner `quelle` gebaut, Anleitung in `quelle/LIES-MICH.md`. Danach in `sw.js` die Nummer im Namen `fatbike-werkstatt-v2` erhöhen.
+`index.html` nie von Hand ändern. Sie wird aus dem Ordner `quelle` gebaut, Anleitung in `quelle/LIES-MICH.md`. Danach in `sw.js` die Nummer im Namen `fatbike-werkstatt-v3` erhöhen.
