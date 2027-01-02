@@ -64,40 +64,6 @@ P oder Esc: Pause. V: Vollbild. Grün umrandete Knöpfe heißen: Der Angriff rei
 - **Parktor:** Backsteinbogen im Herbstwald, viel Laub und ein Eichhörnchen.
 - **Auswahl:** nach der Figurenwahl, auch „Immer im Wechsel“. Im Turnier wechseln sich die Arenen ab, der Krampus wartet im Wohnzimmer. Bei „Zwei Handys“ wählt Handy 1.
 
-## Familienturnier
-
-Eigener Punkt im Hauptmenü. Alle anderen Spielarten bleiben davon unberührt, auch das Spielen allein.
-
-- **2, 3 oder 4 Spieler** mit Namen. Zu zweit wird es eine Serie von Kämpfen, sonst kämpft jeder gegen jeden.
-- Das Spiel plant die Kämpfe, führt die Tabelle und sagt, wer welches Handy bekommt. Bei gleich vielen Siegen zählt das übrige Leben.
-- **Mit zwei Handys:** Handy 1 richtet das Turnier ein und tippt HANDY 2 VERBINDEN. Auf Handy 2: FAMILIENTURNIER, dann MITSPIELEN ALS HANDY 2.
-- **Am PC:** an einer Tastatur oder mit Gamepads.
-- Der Stand wird nach jedem Kampf auf Handy 1 gespeichert. Namen und Stand bleiben auf euren Geräten.
-
-### Finale gegen den Riesen-Krampus
-
-Nach der Siegerehrung: ZUM FINALE. Alle kämpfen gemeinsam, zwei stehen auf dem Tisch, die anderen sitzen auf der Bank.
-
-- **Ausweichen:** Ein Schatten und ein Pfeil zeigen, wo Pranke oder Pfeffermühle landen. Wird der Pfeil rot, steht das Ziel fest: weglaufen. Über Zunge und Druckwelle springen. Vor dem Feuer auf die andere Seite laufen. Blocken hilft gegen alles, im Finale nur mit dem Blockknopf.
-- **Treffen:** Pranke, Mühle und Zunge sind verwundbar, solange sie auf dem Tisch liegen. Nach genug Treffern sinkt der Kopf herab, dort zählt es doppelt. Ein Superangriff holt den Kopf sofort herunter.
-- **Wechsel:** nach jedem der drei Abschnitte und wenn jemand k. o. geht. Das Spiel hält an und zeigt, wer welches Handy bekommt. Es geht weiter, wenn beide einen Angriffsknopf drücken.
-- **Bank:** Wer dort sitzt, erholt sich langsam. Wer k. o. war, kommt im nächsten Abschnitt mit halbem Leben wieder. Zu zweit gibt es keine Bank, dafür nach jedem Abschnitt etwas Leben zurück.
-- **Drei Stärken.** Nach einer Niederlage wird der nächste Versuch etwas leichter.
-
-## Alle zusammen
-
-Drei oder vier Handys, alle gleichzeitig gegen den Riesen-Krampus. Eigener Punkt im Hauptmenü, nur am Handy.
-
-1. Alle Handys ins selbe WLAN. Handy 1 (am besten das schnellste) tippt ALLE ZUSAMMEN, dann SPIEL ERÖFFNEN.
-2. HANDY 2 VERBINDEN: Handy 1 zeigt einen Code. Handy 2 tippt ALLE ZUSAMMEN, dann MITSPIELEN, und scannt ihn.
-3. Handy 1 tippt WEITER und scannt den Code von Handy 2. Für Handy 3 und 4 genauso.
-4. Jeder tippt auf seine Figur, um sie zu tauschen. Handy 1 stellt die Stärke ein und beginnt.
-
-- Ausweichen und Treffen wie im Finale. Niemand sitzt auf der Bank. Wer k. o. geht, ist im nächsten Abschnitt mit halbem Leben wieder dabei, alle anderen erholen sich ein Stück.
-- Fällt Handy 2, 3 oder 4 aus, geht es ohne dieses Handy weiter. Fällt Handy 1 aus, ist der Kampf vorbei.
-- Pause hält für alle an. Zur Not geht es auch mit zwei Handys.
-- Kein Server, kein fremder Dienst. Der Name wird nur an die verbundenen Handys geschickt.
-
 ## Zwei Handys
 
 1. Auf beiden Handys: 2 SPIELER, dann ZWEI HANDYS. Kamera erlauben.
@@ -109,6 +75,8 @@ Drei oder vier Handys, alle gleichzeitig gegen den Riesen-Krampus. Eigener Punkt
 - Hat einer den Krampus freigespielt, dürfen ihn in diesem Modus beide wählen. Runde und Geschenke richten sich nach den Optionen von Handy 1.
 
 ## Stand
+
+Version 2.8 (02.01.2027): Familienturnier, „Alle zusammen“ und das Finale gegen den Riesen-Krampus sind wieder entfernt, weil das Verbinden zu aufwendig war. „Zwei Handys“ (1 gegen 1), Turnier, Dauerkampf und Übungsraum sind unverändert, der normale Krampus bleibt Endgegner. Gespeicherte Spielernamen aus dem Familienturnier werden beim Start gelöscht. Im simulierten Browser geprüft, auch mit zwei verbundenen Geräten. Beide Handys brauchen dieselbe Fassung.
 
 Version 2.7 (31.12.2026): zwei neue Figuren, Amelie und Sabrina. Elias hat zwei Superangriffe zur Wahl. Behoben: Mit schnellen leichten Schlägen konnte man den Gegner endlos festhalten. Bisher nur im simulierten Browser geprüft, auch mit zwei und vier verbundenen Geräten. Alle Handys brauchen dieselbe Fassung.
 
