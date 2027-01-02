@@ -1,5 +1,5 @@
 // Die Fatbike-Fabrik: Fliessband mit 8 Stationen, Materiallager, Lageristen, Verkauf
-import {THREE,V,Kit,toy,matt,clamp,lerp,angLerp,prop} from './lib.js';
+import {THREE,V,Kit,toy,flaeche,clamp,lerp,angLerp} from './lib.js';
 import * as F from './figuren.js';
 import * as D from './dinge.js';
 export const HX0=6.9,HX1=27.2;
@@ -22,13 +22,12 @@ const FARBEN=['#f0372a','#1f73f5','#12b886','#ffae00','#7c3cf2'];
 
 export function fabrik(C){
   const {scene,G,boden,ao,kiste,fliege,pop,konfetti,funken,klang,blase,schild,ring,Kasse,leinwand,rr,FONT,ICON,nimm,gib,traeger,stapelWeiter,weg,Kunde,zahl}=C;
-  const fb={offen:false,an:[],verkauft:0,lager:[],kaeufer:[],tempo:1};
+  const fb={offen:false,voll:6,an:[],verkauft:0,lager:[],kaeufer:[],tempo:1};
   const werk=[];let bandT=null,uhr=0,farb=0;
-  const wand=(k,w,h,d,x,z)=>{k.box(w,h+.4,d,'#35a7de',x,-.4,z,.03);k.box(w+.08,.2,d+.1,'#ffffff',x,h,z,.07);k.box(w+.07,.72,d+.07,'#ffffff',x,-.4,z,.03);};
+  const kw=new Kit();const wand=(k,w,h,d,x,z)=>{kw.box(w,h+.4,d,'#ffffff',x,-.4,z,.03);k.box(w+.08,.2,d+.1,'#ffffff',x,h,z,.07);k.box(w+.07,.72,d+.07,'#ffffff',x,-.4,z,.03);};
   fb.auf=neu=>{fb.offen=true;const B=HX1-HX0+.5,mx=(HX0+HX1)/2;
-    const t=leinwand(256,256,x=>{x.fillStyle='#8fa6cf';x.fillRect(0,0,256,256);x.fillStyle='#9db4da';x.fillRect(0,0,128,128);x.fillRect(128,128,128,128);x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=3;x.strokeRect(0,0,128,128);x.strokeRect(128,128,128,128);});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(B/4,17.2/4);
     const g=new THREE.Group();scene.add(g);fb.g=g;
-    const bo=new THREE.Mesh(new THREE.PlaneGeometry(B,17.2).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:t,roughness:.55}));bo.position.set(mx-.2,0,-.6);bo.receiveShadow=true;g.add(bo);
+    g.add(C.EW.flaeche('f',HX0-.7,HX1+.05,-9.2,8.35));
     const k=new Kit();wand(k,B+.3,2.7,.34,mx,-9.37);wand(k,.34,.75,17.5,HX1+.17,-.5);wand(k,2.0,.75,.34,7.7,8.17);wand(k,HX1-12.6,.75,.34,(HX1+12.6)/2+.1,8.17);
     for(const x of[8.75,12.55]){k.box(.34,1.05,.5,'#ffffff',x,0,8.17,.08);k.sph(.2,'#ffc21f',x,1.18,8.17);}
     k.box(B-.3,.14,.08,'#ffc21f',mx,1.9,-9.18,.03);
@@ -39,9 +38,9 @@ export function fabrik(C){
     k.box(1.3,.1,2.0,'#59627a',10.6,.18,6.9,.03,0,.17);
     // Insel
     k.box(10.4,.06,3.7,'#5f739c',16.6,0,-.45,.03);
-    const m=k.mesh();g.add(m);
+    g.add(k.kacheln(8),kw.kacheln(14,C.EW.wand.f));
     bandT=leinwand(128,64,(x)=>{x.fillStyle='#59627a';x.fillRect(0,0,128,64);x.strokeStyle='#6f7994';x.lineWidth=9;for(const a of[0,64]){x.beginPath();x.moveTo(a+14,4);x.lineTo(a+36,32);x.lineTo(a+14,60);x.stroke();}});bandT.wrapS=bandT.wrapT=THREE.RepeatWrapping;
-    const bm=new THREE.MeshStandardMaterial({map:bandT,roughness:.7});
+    const bm=flaeche({map:bandT});
     [[16.5,-6.2,13.8,0],[24,-.4,10.4,-Math.PI/2],[16.7,5.4,13.4,Math.PI]].forEach(([x,z,l,r])=>{const q=new THREE.PlaneGeometry(l,1.06).rotateX(-Math.PI/2);const uv=q.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*l/2);const e=new THREE.Mesh(q,bm);e.position.set(x,.415,z);e.rotation.y=r;e.receiveShadow=true;g.add(e);});
     // Waende und Hindernisse
     kiste(16.5,-6.2,13.9,1.2);kiste(24,-.4,1.2,12.8);kiste(17,5.4,14.2,1.2);kiste(16.6,-.45,10.2,3.5);
@@ -49,7 +48,7 @@ export function fabrik(C){
     const tr=D.transporter();tr.position.set(13.5,-.13,12.6);g.add(tr);fb.tr=tr;
     fb.kasse=new Kasse(8.9,4.3,20);
     const sch=leinwand(1024,190,(x,w,h)=>{x.fillStyle='#7c3cf2';rr(x,6,6,w-12,h-12,58);x.fill();x.lineWidth=13;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font='800 104px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText('FATBIKE-FABRIK',w/2,h/2+9);});
-    const sm=new THREE.Mesh(new THREE.PlaneGeometry(5.6,1.04),new THREE.MeshStandardMaterial({map:sch,transparent:true,roughness:.6}));sm.position.set(10,2.62,-8.95);sm.rotation.x=-.18;g.add(sm);
+    const sm=new THREE.Mesh(new THREE.PlaneGeometry(5.6,1.04),flaeche({map:sch,transparent:true}));sm.position.set(10,2.62,-8.95);sm.rotation.x=-.18;g.add(sm);
     for(const[x,z]of[[26.4,-8.3],[26.5,7.1],[13.4,7.3]]){const p=D.pflanze(1.05);p.position.set(x,0,z);g.add(p);ao(x,z,.6,.6);}
     for(let i=0;i<2;i++)neuerKaeufer(i);
     fb.station(0,neu);};
@@ -58,14 +57,14 @@ export function fabrik(C){
     boden(q.pw+.55,q.pd+.3,.26,'#ffffff',q.pad.x,q.pad.z,.005);boden(q.pw+.39,q.pd+.14,.2,hell(q.c,.18),q.pad.x,q.pad.z,.008);symbolBoden(q.w,q.pad.x,q.pad.z,.95);
     const k=D.kiste(q.c);k.position.set(q.kiste.x,0,q.kiste.z);fb.g.add(k);kiste(q.kiste.x,q.kiste.z,.7,.7);
     const l=LAGERORT[q.w],p=D.palette(q.w,l.c);p.position.set(l.px,.06,l.pz);fb.g.add(p);ao(l.px,l.pz,1.5,1.3);boden(2.3,1.1,.24,'#ffffff',l.x,l.z,.005);boden(2.14,.94,.2,hell(l.c,.5),l.x,l.z,.008);symbolBoden(q.w,l.x,l.z,.85);
-    const a={i,q,g,n:0,unter:0,wa:[],fort:0,stueck:null,bl:schild(256,176),ring:schild(160,160),kg:k};a.bl.scale.set(1.7,1.16,1);a.ring.scale.set(.95,.95,1);fb.an.push(a);
+    const im=new THREE.InstancedMesh(D.wareGeo(q.w),toy,fb.voll+1),mm=new THREE.Matrix4(),qu=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),q.rot),gr=V(.72,.72,.72);im.castShadow=im.receiveShadow=true;im.count=0;im.boundingSphere=new THREE.Sphere(V(q.kiste.x,1,q.kiste.z),1.6);for(let j=0;j<=fb.voll;j++)im.setMatrixAt(j,mm.compose(platzIn({q},j),qu,gr));fb.g.add(im);
+    const a={i,q,g,n:0,unter:0,im,fort:0,stueck:null,bl:schild(256,176),ring:schild(160,160),kg:k};a.bl.scale.set(1.7,1.16,1);a.ring.scale.set(.95,.95,1);fb.an.push(a);
     if(neu){pop(g);pop(p);pop(k);konfetti(q.x,1.2,q.z,60);klang.fanfare();}
     if(i===0&&!neu)for(let j=0;j<3;j++)rein(a);};
   const symbolBoden=(w,x,z,s)=>{const t=new THREE.CanvasTexture(ICON[w]);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));m.position.set(x,.03,z);m.rotation.y=C.YAW;m.renderOrder=2;fb.g.add(m);};
   // Material in die Kiste legen
   const platzIn=(a,n)=>V(a.q.kiste.x,.52+n*Math.min(D.wareH(a.q.w),.2),a.q.kiste.z);
-  const rein=a=>{const o=D.ware(a.q.w);o.scale.setScalar(.72);o.position.copy(platzIn(a,a.n));o.rotation.y=a.q.rot;fb.g.add(o);a.wa.push(o);a.n++;};
-  fb.voll=6;
+  const setN=(a,n)=>{a.n=n;a.im.count=n;};const rein=a=>setN(a,a.n+1);
   fb.geben=(f,a)=>{if(a.n+a.unter>=fb.voll)return false;a.unter++;if(!gib(f,a.q.w,platzIn(a,a.n+a.unter-1),()=>{a.unter--;rein(a);if(f===C.sp()){klang.plopp(.9);G.mat++;}})){a.unter--;return false;}return true;};
   fb.beiStation=(p,a)=>Math.abs(p.x-a.q.pad.x)<a.q.pw/2+.35&&Math.abs(p.z-a.q.pad.z)<a.q.pd/2+.35;
   // Kaeufer warten draussen
@@ -79,7 +78,7 @@ export function fabrik(C){
     else fliege(w.m,w.m.position.clone(),V(13.2,.9,12.6),.9,()=>pop(fb.tr,.3),3.2,0);}
   fb.weg=[];const oo={};
   const nah=a=>C.nah(a.q.x,a.q.z,8);
-  function fertig(a,w){a.fort=0;a.ring.visible=false;w.stufe=a.i+1;w.soll++;w.halt=null;w.fix=false;a.stueck=null;if(a.zellT)a.g.zell.forEach(z=>z.visible=false);}
+  function fertig(a,w){a.fort=0;a.ring.visible=false;w.stufe=a.i+1;w.soll++;w.halt=null;w.fix=false;a.stueck=null;if(a.g.zellen)a.g.zellen(0);}
   fb.tick=dt=>{if(!fb.offen)return;uhr+=dt;let laeuft=false;const v=1.9*(fb.tempo>1?1.6:1);
     // neues Werkstueck am Anfang
     if(!werk.some(w=>w.s<ST[0].s+2.7&&w!==fb.an[0].stueck)&&!fb.an[0].stueck&&fb.an[0].n>0){const m=new THREE.Mesh(D.bikeStufe(1,''),toy);m.castShadow=m.receiveShadow=true;m.scale.setScalar(.01);scene.add(m);const w={m,s:ST[0].s,stufe:0,soll:0,f:FARBEN[farb++%5]};werk.push(w);}
@@ -91,13 +90,13 @@ export function fabrik(C){
     if(laeuft&&bandT)bandT.offset.x-=dt*v/2;
     const sp=C.sp();
     for(const a of fb.an){const w=a.stueck,q=a.q,n=nah(a);let an=false;const hilft=!sp.laeuft&&fb.beiStation(sp.position,a);
-      if(w){if(!a.fort&&!w.fix&&a.n>0){a.n--;const o=a.wa.pop();w.fix=true;a.schr=0;fliege(o,o.position.clone(),V(q.x,.95,q.z),.4,null,.9,3);o.visible=true;if(a.i===0){w.m.scale.setScalar(.01);}}
+      if(w){if(!a.fort&&!w.fix&&a.n>0){const o=D.ware(q.w);o.scale.setScalar(.72);setN(a,a.n-1);w.fix=true;a.schr=0;fliege(o,platzIn(a,a.n),V(q.x,.95,q.z),.4,null,.9,3);o.visible=true;if(a.i===0){w.m.scale.setScalar(.01);}}
         if(w.fix){an=true;const alt=a.fort;a.fort+=dt/5*fb.tempo*(hilft?1.8:1);a.ring.visible=n;if(n){ring(a.ring,a.fort,q.c);a.ring.position.set(q.x,2.55,q.z);}
           if(alt<.5&&a.fort>=.5){w.m.geometry=D.bikeStufe(a.i+1,w.f);if(n){klang.spiel('klack');pop(w.m,.3);}else w.m.scale.setScalar(1);if(a.i===0)w.m.scale.setScalar(1);}
           if(n){a.ft=(a.ft||0)-dt;if(a.ft<=0){effekt(a,q);}}
           if(a.fort>=1){w.m.scale.setScalar(1);fertig(a,w);}}}
       a.hilft=an&&hilft;
-      if(n||a.warAn){for(const[r,ph]of a.g.arme)r.tick(uhr,an,ph);if(a.g.presse){a.g.presse.position.y=an?1.55+Math.abs(Math.sin(uhr*4))*.3:1.85;a.g.zell.forEach((z,i)=>{z.visible=an?i/21<a.fort*1.25:false;});a.zellT=1;}}a.warAn=an;
+      if(n||a.warAn){for(const[r,ph]of a.g.arme)r.tick(uhr,an,ph);if(a.g.presse){a.g.presse.position.y=an?1.55+Math.abs(Math.sin(uhr*4))*.3:1.85;a.g.zellen(an?Math.min(21,Math.ceil(a.fort*26)):0);}}a.warAn=an;
       const leer=a.n+a.unter===0;a.bl.visible=leer&&n;if(a.bl.visible){blase(a.bl,[q.w]);a.bl.position.set(q.kiste.x,1.75+Math.sin(uhr*4)*.08,q.kiste.z);}}
     fb.kasse.tick(dt);
     for(const k of fb.kaeufer)k.tick(dt);for(const k of[...fb.weg])k.tick(dt);

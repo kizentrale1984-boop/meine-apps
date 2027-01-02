@@ -1,5 +1,5 @@
 // Bikepark: Muenzen sammeln auf Zeit, mit Huegeln, Spruengen und Salto
-import {THREE,V,Kit,toy,matt,clamp,lerp,sst,angLerp} from './lib.js';
+import {THREE,V,Kit,toy,flaeche,stoff,clamp,lerp,sst,angLerp} from './lib.js';
 import * as F from './figuren.js';
 import * as D from './dinge.js';
 import {reite} from './laden.js';
@@ -21,22 +21,22 @@ export function park(C){
       bahn(4.5,'#f3dcae');berge(.35,'#f3dcae');bahn(3.7,'#cf9660');berge(0,'#c4874f');bahn(.5,'#bf8450',[1.1*f,.7*f]);
       for(const k of H){x.save();x.translate((k.x+21)*f,(k.z+21)*f);x.rotate(Math.atan2(k.s,k.c));x.strokeStyle='#ffe7b8';x.lineWidth=.22*f;x.lineCap=x.lineJoin='round';for(const g of[-1,1])for(const o of[.9,1.6]){const X=g*(k.l/2-o)*f;x.beginPath();x.moveTo(X,-.55*f);x.lineTo(X-g*.45*f,0);x.lineTo(X,.55*f);x.stroke();}x.restore();}
       const s=BAHN.getPointAt(0),q=BAHN.getTangentAt(0);x.save();x.translate((s.x+21)*f,(s.z+21)*f);x.rotate(Math.atan2(q.z,q.x));for(let i=0;i<2;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)%2?'#3a3f58':'#ffffff';x.fillRect((i-1)*.46*f,(j-4)*.46*f,.46*f+1,.46*f+1);}x.restore();});bild.anisotropy=8;
-    const bo=new THREE.Mesh(gr,new THREE.MeshStandardMaterial({map:bild,roughness:.95}));bo.receiveShadow=bo.castShadow=true;g.add(bo);
-    const au=new THREE.Mesh(new THREE.PlaneGeometry(140,96).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#8fd661',roughness:.95}));au.position.y=-.2;au.receiveShadow=true;g.add(au);
-    const k=new Kit();const baum=(x,z,s,f)=>{k.cyl(.16*s,.22*s,1.5*s,'#9a6a45',x,.6*s,z);k.sph(1*s,f,x,2.1*s,z,.95);k.sph(.7*s,f,x+.6*s,1.7*s,z+.3*s,.9);k.sph(.66*s,f,x-.6*s,1.75*s,z+.25*s,.9);};
-    for(let i=0;i<30;i++){const a=i/30*Math.PI*2,r=23+(i*7%5)*1.3;baum(Math.cos(a)*r*1.02,Math.sin(a)*r*.98,1.1+(i%4)*.16,['#4cbf5c','#37ac54','#68cb55'][i%3]);}
-    for(const[x,z]of[[-4.5,5.5],[9,-.2],[-8.5,3.5],[0,-8.5]])baum(x,z,.95,'#4cbf5c');
+    const bo=new THREE.Mesh(gr,flaeche({map:bild}));bo.receiveShadow=bo.castShadow=true;g.add(bo);
+    const au=new THREE.Mesh(new THREE.PlaneGeometry(140,96).rotateX(-Math.PI/2),flaeche({color:'#8fd661'}));au.position.y=-.2;au.receiveShadow=true;g.add(au);
+    const k=new Kit();const baum=(x,z,s,v)=>D.baum(k,x,z,s,v,x);
+    for(let i=0;i<30;i++){const a=i/30*Math.PI*2,r=23+(i*7%5)*1.3;baum(Math.cos(a)*r*1.02,Math.sin(a)*r*.98,1.1+(i%4)*.12,[0,4,1,2,0,1,4,3][i%8]);}
+    for(const[x,z]of[[-4.5,5.5],[9,-.2],[-8.5,3.5],[0,-8.5]])baum(x,z,.9,1);
     const r=D.ware('reifen').geometry;for(let i=0;i<22;i++){const a=i/22*Math.PI*2,x=Math.cos(a)*(RX+1.4),z=Math.sin(a)*(RZ+1.6);for(let j=0;j<2;j++)k.add(r,i%2?null:null,x,j*.27,z);}
     for(let i=0;i<22;i++){const a=(i+.5)/22*Math.PI*2;k.box(1.5,.55,.5,i%2?'#ff4b2e':'#ffffff',Math.cos(a)*(RX+1.4),0,Math.sin(a)*(RZ+1.6),.1,-a+Math.PI/2);}
     // Startbogen
     const s=BAHN.getPointAt(0),q=BAHN.getTangentAt(0),w=Math.atan2(q.z,q.x);for(const o of[-2.3,2.3])k.box(.34,2.9,.34,'#ffffff',s.x-Math.sin(w)*o,0,s.z+Math.cos(w)*o,.08);k.box(.4,.75,5.1,'#7c3cf2',s.x,2.8,s.z,.1,-w);
-    g.add(k.mesh());
+    g.add(k.kacheln(14));
     const b=C.leinwand(1024,150,(x,W,Y)=>{x.fillStyle='#7c3cf2';x.fillRect(0,0,W,Y);x.fillStyle='#fff';x.font='800 112px '+C.FONT;x.textAlign='center';x.textBaseline='middle';x.fillText('BIKEPARK',W/2,Y/2+8);});
-    for(const o of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.66),new THREE.MeshStandardMaterial({map:b,roughness:.6}));m.position.set(s.x+Math.cos(w)*.22*o,3.18,s.z+Math.sin(w)*.22*o);m.rotation.y=-w+Math.PI/2*o;g.add(m);}
+    for(const o of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.66),flaeche({map:b}));m.position.set(s.x+Math.cos(w)*.22*o,3.18,s.z+Math.sin(w)*.22*o);m.rotation.y=-w+Math.PI/2*o;g.add(m);}
     // Muenzen entlang der Bahn und ueber den Huegeln, Diamanten in der Mitte
     const m=(x,z,t=0,y=0)=>coins.push({x,z,y:hoehe(x,z)+.8+y,t,aus:0,w:coins.length*.4});const N=52;for(let i=1;i<N;i++){const e=BAHN.getPointAt(i/N);const h=hoehe(e.x,e.z);m(e.x,e.z,0,h>.55?.75:0);}
     for(const[x,z]of[[-9.8,-2.2],[-8.3,-2.05],[7.6,-.1],[9.6,.2]])m(x,z);for(const[x,z,y]of[[-3.3,-1.5,1.3],[.4,-1.1,1.1],[4.4,-.6,1.0],[-6.3,8.5,0],[9.2,2.2,0]])m(x,z,1,y);
-    im=new THREE.InstancedMesh(new THREE.CylinderGeometry(.34,.34,.09,20).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:'#ffc21f',roughness:.3,metalness:.15,emissive:'#ff9d00',emissiveIntensity:.25}),coins.length);gm=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.42,0),new THREE.MeshStandardMaterial({color:'#39c8ff',roughness:.15,emissive:'#1f8cff',emissiveIntensity:.35,flatShading:true}),8);for(const i of[im,gm]){i.castShadow=true;i.frustumCulled=false;g.add(i);}
+    im=new THREE.InstancedMesh(new THREE.CylinderGeometry(.34,.34,.09,20).rotateX(Math.PI/2),stoff({color:'#ffc21f',emissive:'#ff9d00',emissiveIntensity:.25},{glanz:.25,fuss:false}),coins.length);gm=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.42,0),stoff({color:'#39c8ff',emissive:'#1f8cff',emissiveIntensity:.35,flatShading:true},{glanz:.25,fuss:false}),8);for(const i of[im,gm]){i.castShadow=true;i.frustumCulled=false;g.add(i);}
     pk.fans=[[-15.6,11.6,2.3],[-14.4,12.6,2.4],[16,9.5,-2.3],[3.2,-15.6,.1],[-1.5,-16,.1]].map(([x,z,r])=>{const f=F.kunde();f.position.set(x,0,z);f.rotation.y=r;f.play('Cheer',0);g.add(f);return f;});}
   pk.wert=()=>10+5*C.FB().an.length+10*C.LA().an.length+20*C.LA().pod.length;
   pk.start=()=>{if(pk.an||pk.geht)return;pk.geht=true;C.blende(()=>{if(!bau)bauen();bau.visible=true;const sp=C.sp();pk.alt=sp.position.clone();const s=BAHN.getPointAt(.985),q=BAHN.getTangentAt(.985);sp.position.set(PX+s.x,0,PZ+s.z);sp.rotation.order='YXZ';sp.rotation.set(0,Math.atan2(q.x,q.z),0);

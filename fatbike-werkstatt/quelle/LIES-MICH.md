@@ -1,4 +1,4 @@
-# Fatbike-Werkstatt – Stand 02.01.2027 (Fassung 4, `sw.js` v4)
+# Fatbike-Werkstatt – Stand 02.01.2027 (Fassung 5, `sw.js` v5)
 
 **Zweck:** Handyspiel im Stil von „My Perfect Hotel“, Thema Fatbike-Werkstatt. Eigene Figuren und Grafiken, keine Werbung, kein Tracking, keine fremden Server.
 
@@ -11,11 +11,18 @@
 
 **Neu in Fassung 4:** Stufe 3 Laden (`laden.js`: Regale, Gäste, Kasse, Podeste, Team; fertige Räder zweigt `la.abzweig` vom Band ab), Bikepark (`park.js`: eigenes Gelände bei z=130, Höhenfunktion `hoehe`, Sprungphysik, 45 s, 3 Minuten Pause), eigenes Fatbike (`reite`, `absteigen`), Aussehen (`OUTFIT`, `aussehen` in `figuren.js`, Reiter im Büro), Stoßzeit (`rushWeiter`), Auftragstausch per Doppeltipp. Die linke Wand ist bis zum Kauf des Ladens hoch (`linksAlt`) und danach niedrig.
 
+**Neu in Fassung 5:**
+- *Einrichten* (`einrichten.js`, Reiter im Büro, `einMalen`): `BOEDEN`, `WAENDE` je Raum (`w` Werkstatt, `f` Fabrik, `l` Laden), `DEKO` mit Bauanleitungen in `BAU`, Hund läuft über `laeufer`. Gespeichert unter `ein` im Spielstand. Jede Deko +2 % auf `lohn`, `fab`, `laden` (`wohl`).
+- *Licht:* `stoff()` in `lib.js` ersetzt das teure Standard-Material: Himmelslicht nach Flächenrichtung, dunkler Fuß, heller Rand, Glanz, Innenlicht im Rechteck `LICHT.uRaum`. Keine weiteren Lichtquellen außer der Sonne. Tageszeiten in `ZEITEN`, Ablauf in `zeitWeiter` (320 s), Dinge mit eigenem Abendlicht in `nachtDinge`.
+- *Flüssiger:* `fasenBox` (44 statt 300 Dreiecke), gröbere Körpernetze, `kacheln()` teilt ruhende Netze, `sammler()` fasst Bodenflächen zusammen, Geld im Flug und Kisteninhalte als Sammelnetz, Figuren außerhalb des Bildes ruhen, Kunden werden wiederverwendet (`F.vorrat`, `F.zurueck`), Sprechblasen teilen sich Bilder, Fortschrittsring zeichnet die Grafikkarte, Schattenbild passt genau auf den sichtbaren Ausschnitt (`schattenMass`), Wegsuche mit Halde, Schärfe in 4 Stufen (`GUETE`).
+- Gemessen mit Software-Grafik (`messen.py`, `tempo.py`), Fassung 4 -> 5: Werkstatt 1.321k -> 513k Dreiecke und 793 -> 400 ms je Bild, Fabrik 669 -> 321 ms, Laden 608 -> 257 ms. Die Zeiten taugen nur als Vergleich, nicht als Vorhersage fürs Handy.
+- Draußen neu: Wiese, Pflaster, Bäume, Blumen, Zaun, fahrende Autos. Der Kaktus steht etwas weiter links, die Pflanze neben der Ausfahrt etwas weiter vorn, das Werkstatt-Schild etwas weiter links.
+
 **Technik:** `three` 0.188 (MIT), Schrift Baloo 2 (OFL), Skelett/Animationen/Häuser/Autos KayKit (CC0). Musik: „Snap Happy“ von Shane Ivers, https://www.silvermansound.com, CC BY 4.0 – **Namensnennung im Spielmenü muss bleiben**; Datei aus der freien Ausgabe, leiser gemacht und Ende gekürzt. Geräusche selbst erzeugt (`ton/machen.py`).
 
 **Öffentlich:** https://kizentrale1984-boop.github.io/meine-apps/fatbike-werkstatt/ (Repository `meine-apps`, Ordner `fatbike-werkstatt`, GitHub Pages von `main`). Vollständige Quelle samt Tondateien und `data.json`: dort im Unterordner `quelle`. **GitHub ist die maßgebliche Quelle.** Vor dem Hochladen immer den neuesten Stand holen, weil auch andere Chats in das Repository schreiben.
 
-**Dateien:** `src/lib.js` Bausteine · `figuren.js` · `dinge.js` Gegenstände und Maschinen · `spiel.js` Ablauf Werkstatt, Steuerung, Ausbauplan (PLAN) · `fabrik.js` Fließband · `laden.js` Laden · `park.js` Bikepark · `klang.js` · `seite.html` · `symbol.js` + `symbol.py` App-Symbol · `extract.py` erzeugt `src/data.json` aus den KayKit-Modellen · `ton/machen.py` erzeugt `ton/klang.mp3` und `src/klangzeiten.json` · `bauen.py` baut `app/index.html` (GitHub) und `out/index.html` (Claude-Artefakt) · `test.py` + `t1.py` spielen automatisch durch.
+**Dateien:** `src/lib.js` Bausteine · `figuren.js` · `dinge.js` Gegenstände und Maschinen · `spiel.js` Ablauf Werkstatt, Steuerung, Ausbauplan (PLAN) · `fabrik.js` Fließband · `laden.js` Laden · `park.js` Bikepark · `einrichten.js` Böden, Wände, Deko, Hund · `klang.js` · `seite.html` · `symbol.js` + `symbol.py` App-Symbol · `extract.py` erzeugt `src/data.json` aus den KayKit-Modellen · `ton/machen.py` erzeugt `ton/klang.mp3` und `src/klangzeiten.json` · `bauen.py` baut `app/index.html` (GitHub) und `out/index.html` (Claude-Artefakt) · `test.py` + `t1.py` spielen automatisch durch · `t11.py` prüft Einrichten · `messen.py`, `tempo.py` Leistung (brauchen `t8.py`).
 
 **Neu bauen (im Ordner `quelle`):**
 1. `npm i three@0.188.0 esbuild @fontsource/baloo-2` und `mkdir -p out`
@@ -25,6 +32,6 @@
 
 Speicher im Browser: Schlüssel `fatbike-werkstatt-1`. Artefakt und GitHub-Fassung haben getrennte Spielstände.
 
-**Geprüft:** automatischer Durchlauf aller 32 Ausbauten (ca. 37 Minuten Spielzeit), Bikepark, Outfits, Spielstände der Fassungen 1 und 3 laden weiter, Musik/Menü, Neustart, Offline-Betrieb. Fassung 3 lief laut Rückmeldung gut auf einem Android-Handy. NICHT geprüft: Bildrate der Fassung 4 auf einem echten Handy.
+**Geprüft:** automatischer Durchlauf aller 32 Ausbauten (ca. 37 Minuten Spielzeit), Einrichten mit Kaufen, Wechseln und Neustart, Spielstände der Fassungen 1, 3 und 4 laden weiter, Bikepark, Outfits, Musik/Menü, Offline-Betrieb, schmale Handys (360 px), Querformat, PC. Fassung 4 lief laut Rückmeldung flüssig auf dem Android-Handy. NICHT geprüft: Bildrate der Fassung 5 auf einem echten Handy.
 
-**Offen:** Rückmeldung vom Handy zu Fabrik, Farben und Tönen.
+**Wünsche des Nutzers:** Schwerpunkt auf Werkstatt, Fabrik und Laden, nicht auf dem Bikepark. Automatisches Losfahren mit dem Fatbike ist in Ordnung, Preise vorerst auch.

@@ -1,5 +1,5 @@
 // Stufe 3: der Fatbike-Laden mit Regalen, Kasse und Ausstellungs-Podesten
-import {THREE,V,Kit,toy,clamp,lerp,angLerp} from './lib.js';
+import {THREE,V,Kit,toy,flaeche,clamp,lerp,angLerp} from './lib.js';
 import * as F from './figuren.js';
 import * as D from './dinge.js';
 import {laeufer} from './fabrik.js';
@@ -20,9 +20,8 @@ export function laden(C){
   const symbolBoden=(w,x,z,s)=>{const t=new THREE.CanvasTexture(ICON[w]);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));m.position.set(x,.03,z);m.rotation.y=YAW;m.renderOrder=2;la.g.add(m);};
   const matte=(w,d,c,x,z)=>{boden(w+.16,d+.16,.24,'#ffffff',x,z,.005);boden(w,d,.2,c,x,z,.008);};
   la.auf=neu=>{la.offen=true;const g=la.g=new THREE.Group();scene.add(g);const B=-6.37-LX0,mx=(LX0-6.37)/2;
-    const t=leinwand(256,256,x=>{const a=['#fff1dc','#ffdcc2'];for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillStyle=a[(i+j)%2];x.fillRect(i*64,j*64,64,64);}x.strokeStyle='rgba(214,150,110,.25)';x.lineWidth=2;for(let i=0;i<5;i++){x.strokeRect(i*64,-4,64,264);x.strokeRect(-4,i*64,264,64);}});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(B/4,17.2/4);
-    const bo=new THREE.Mesh(new THREE.PlaneGeometry(B+.3,17.2).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:t,roughness:.5}));bo.position.set(mx,0,-.6);bo.receiveShadow=true;g.add(bo);
-    const k=new Kit(),W='#16b8a0';const wand=(w,h,d,x,z,c=W)=>{k.box(w,h+.4,d,c,x,-.4,z,.03);k.box(w+.08,.2,d+.1,'#ffffff',x,h,z,.07);k.box(w+.07,.72,d+.07,'#ffffff',x,-.4,z,.03);};
+    g.add(C.EW.flaeche('l',LX0-.1,-6.2,-9.2,8.35));
+    const k=new Kit(),kl=new Kit(),kw=new Kit();const wand=(w,h,d,x,z,c)=>{(c?kw:kl).box(w,h+.4,d,'#ffffff',x,-.4,z,.03);k.box(w+.08,.2,d+.1,'#ffffff',x,h,z,.07);k.box(w+.07,.72,d+.07,'#ffffff',x,-.4,z,.03);};
     wand(B+.3,2.7,.34,mx-.1,-9.37);wand(.34,2.7,17.5,LX0-.17,-.5);
     for(const[a,b]of[[LX0-.3,-19.2],[-16.4,-10.8],[-8.0,-6.3]])wand(b-a,.75,.34,(a+b)/2,8.17);
     for(const[x,c]of[[-19.2,'#3ccb6c'],[-16.4,'#3ccb6c'],[-10.8,'#ff8a3c'],[-8.0,'#ff8a3c']]){k.box(.34,1.05,.5,'#ffffff',x,0,8.17,.08);k.sph(.2,c,x,1.18,8.17);}
@@ -33,18 +32,18 @@ export function laden(C){
     for(const z of[-5,-.6,3.8]){k.box(.1,1.25,2.6,'#ffffff',LX0+.03,.45,z,.05);for(const s of[-.62,.62])k.box(.06,1.03,1.12,'#c9f0ff',LX0+.08,.56,z+s,.03);}
     // Kasse, Sitzecke, Lager
     k.box(10.4,.05,1.9,'#e8b48a',-16.7,0,-8.2,.03);k.cyl(1.5,1.5,.03,'#7c3cf2',-20,.006,5.2);k.cyl(1.22,1.22,.034,'#b590ff',-20,.007,5.2);k.prop('lamp_standing',-21.4,0,6.9,0,.9);
-    const m=k.mesh();g.add(m);
+    g.add(k.kacheln(8),kl.kacheln(14,C.EW.wand.l),kw.mesh(C.EW.wand.w));
     const kt=D.kassentresen();kt.position.set(TK.x,0,TK.z);g.add(kt);kiste(TK.x,TK.z,2.7,.95);ao(TK.x,TK.z,2.7,.95);
     matte(2.0,1.15,'#ffd98a',STAFF.x,STAFF.z);la.staffM=[];
     kiste(-6.37,(LTOR[0]-9.2)/2,.34,LTOR[0]+9.2);kiste(-6.37,(8+LTOR[1])/2,.34,8-LTOR[1]);
     for(const[x,z]of[[-21.4,-8.4],[-21.5,2.6],[-13.6,7.3],[-7.2,-8.6]]){const p=D.pflanze(1.05);p.position.set(x,0,z);g.add(p);ao(x,z,.6,.6);kiste(x,z,.55,.55);}
     const sch=leinwand(1024,190,(x,w,h)=>{x.fillStyle='#ff4b2e';rr(x,6,6,w-12,h-12,58);x.fill();x.lineWidth=13;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font='800 106px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText('FATBIKE-LADEN',w/2,h/2+9);});
-    const sm=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1),new THREE.MeshStandardMaterial({map:sch,transparent:true,roughness:.6}));sm.position.set(-15.5,2.62,-8.95);sm.rotation.x=-.18;g.add(sm);
+    const sm=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1),flaeche({map:sch,transparent:true}));sm.position.set(-15.5,2.62,-8.95);sm.rotation.x=-.18;g.add(sm);
     la.kasse=new Kasse(-7.75,4.35,20);la.ring=schild(160,160);la.ring.scale.set(1.05,1.05,1);la.ring.position.set(TK.x,2.5,TK.z);
     la.regal(0,neu);if(neu){konfetti(-7.5,1,2,70);klang.fanfare();}};
   // ---------- Regal + Palette im Lager
   la.regal=(i,neu)=>{const q=RE[i],g=D.gondel(q.c);g.position.set(q.x,0,q.z);la.g.add(g);kiste(q.x,q.z,3.1,1.05);ao(q.x,q.z,3.1,1.1);
-    const im=new THREE.InstancedMesh(D.wareGeo(q.w),toy,la.voll);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;const mm=new THREE.Matrix4(),qu=new THREE.Quaternion(),s=V(.82,.82,.82);for(let j=0;j<la.voll;j++){const o=j%2===0,sp=j>>1;mm.compose(V(q.x-1.18+sp*.472,o?.5:.93,q.z+(o?.26:-.2)),qu,s);im.setMatrixAt(j,mm);}im.instanceMatrix.needsUpdate=true;im.count=0;la.g.add(im);
+    const im=new THREE.InstancedMesh(D.wareGeo(q.w),toy,la.voll);im.castShadow=im.receiveShadow=true;im.boundingSphere=new THREE.Sphere(V(q.x,.8,q.z),2);const mm=new THREE.Matrix4(),qu=new THREE.Quaternion(),s=V(.82,.82,.82);for(let j=0;j<la.voll;j++){const o=j%2===0,sp=j>>1;mm.compose(V(q.x-1.18+sp*.472,o?.5:.93,q.z+(o?.26:-.2)),qu,s);im.setMatrixAt(j,mm);}im.instanceMatrix.needsUpdate=true;im.count=0;la.g.add(im);
     matte(2.5,1.0,hell(q.c,.25),q.pad.x,q.pad.z);symbolBoden(q.w,q.pad.x,q.pad.z,.9);
     const l=LADORT[q.w],p=D.palette(q.w,l.c);p.position.set(l.px,.05,l.pz);la.g.add(p);kiste(l.px,l.pz,1.5,1.3);ao(l.px,l.pz,1.5,1.3);matte(2.14,.94,hell(l.c,.5),l.x,l.z);symbolBoden(q.w,l.x,l.z,.85);
     const a={i,q,im,n:0,unter:0,sitz:[],bl:null};la.an.push(a);setN(a,neu?4:6);if(neu){pop(g);pop(p);if(i){konfetti(q.x,1.2,q.z,60);klang.fanfare();}}};

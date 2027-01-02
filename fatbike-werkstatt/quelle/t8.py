@@ -1,0 +1,13 @@
+def laden(d):
+    g.evaluate("d=>{localStorage.setItem('fatbike-werkstatt-1',JSON.stringify(Object.assign({geld:99999,rep:60,zp:Date.now()},d)));__t.G.weg=1}",d)
+    g.reload();g.wait_for_function('window.fertig',timeout=90000);g.evaluate(BOT)
+s2=g.evaluate("Object.fromEntries(__t.PLAN.filter(p=>p.s!==3).map(p=>[p.id,1]))");alle=g.evaluate("Object.fromEntries(__t.PLAN.map(p=>[p.id,1]))")
+W=lambda n:g.evaluate(f"for(let i=0;i<{n};i++)__t.weiter(1/30)")
+def hin(x,z,n=50): g.evaluate(f"__t.sp.position.set({x},0,{z});__t.camNull()");W(n)
+laden(dict(frei=s2));hin(-3.6,.6);shot('c1')
+laden(dict(frei=alle));W(1500)
+hin(-9.5,2.2);shot('c2');hin(-16,-2.3);shot('c3');hin(-11,-5);shot('c4')
+g.evaluate("__t.sp.position.set(-.4,0,4);__t.joy.y=-1");W(28);shot('c5');g.evaluate("__t.joy.y=0");W(20)
+hin(1.45,-6.95,40);g.wait_for_timeout(500);g.click('[data-r=look]');g.wait_for_timeout(700);W(20);shot('c6');g.click('.outfits button:nth-child(6)');g.click('.chips button:nth-child(2)');W(15);g.evaluate("document.querySelector('#liste').scrollTop=400");shot('c7');g.click('#bzu')
+hin(8.4,2.0,40);shot('c8');g.click('#parklos');g.wait_for_timeout(900);W(90);shot('p1')
+print(g.evaluate("[__t.LA.an.map(a=>a.n),__t.LA.gaeste.length,__t.LA.reihe.length,__t.LA.kasse.n,__t.G.lad,__t.LA.pod.map(p=>!!p.rad),!!__t.LA.pick].join(' | ')"),g.evaluate("JSON.stringify(__t.renderer.info.render)"))
