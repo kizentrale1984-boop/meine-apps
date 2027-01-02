@@ -1,4 +1,4 @@
-# Fatbike-Werkstatt – Stand 02.01.2027 (Fassung 3, `sw.js` v3)
+# Fatbike-Werkstatt – Stand 02.01.2027 (Fassung 4, `sw.js` v4)
 
 **Zweck:** Handyspiel im Stil von „My Perfect Hotel“, Thema Fatbike-Werkstatt. Eigene Figuren und Grafiken, keine Werbung, kein Tracking, keine fremden Server.
 
@@ -9,11 +9,13 @@
 
 **Neu in Fassung 3:** Aufträge (`AUF`, `auftragNeu`), Büro mit 4 Verbesserungen zu je 10 Stufen (`BUE`), Goldkunden (dreifacher Lohn), Einnahmen in der Pause (`rueckkehr`, höchstens 60 Minuten), Kameraschwenk zu neuen Feldern, Staub, Herzen, Vibration, Meldung statt ewigem Laden ohne 3D, zweite Sparstufe für langsame Handys (kleinere Schattenkarte).
 
+**Neu in Fassung 4:** Stufe 3 Laden (`laden.js`: Regale, Gäste, Kasse, Podeste, Team; fertige Räder zweigt `la.abzweig` vom Band ab), Bikepark (`park.js`: eigenes Gelände bei z=130, Höhenfunktion `hoehe`, Sprungphysik, 45 s, 3 Minuten Pause), eigenes Fatbike (`reite`, `absteigen`), Aussehen (`OUTFIT`, `aussehen` in `figuren.js`, Reiter im Büro), Stoßzeit (`rushWeiter`), Auftragstausch per Doppeltipp. Die linke Wand ist bis zum Kauf des Ladens hoch (`linksAlt`) und danach niedrig.
+
 **Technik:** `three` 0.188 (MIT), Schrift Baloo 2 (OFL), Skelett/Animationen/Häuser/Autos KayKit (CC0). Musik: „Snap Happy“ von Shane Ivers, https://www.silvermansound.com, CC BY 4.0 – **Namensnennung im Spielmenü muss bleiben**; Datei aus der freien Ausgabe, leiser gemacht und Ende gekürzt. Geräusche selbst erzeugt (`ton/machen.py`).
 
 **Öffentlich:** https://kizentrale1984-boop.github.io/meine-apps/fatbike-werkstatt/ (Repository `meine-apps`, Ordner `fatbike-werkstatt`, GitHub Pages von `main`). Vollständige Quelle samt Tondateien und `data.json`: dort im Unterordner `quelle`. **GitHub ist die maßgebliche Quelle.** Vor dem Hochladen immer den neuesten Stand holen, weil auch andere Chats in das Repository schreiben.
 
-**Dateien:** `src/lib.js` Bausteine · `figuren.js` · `dinge.js` Gegenstände und Maschinen · `spiel.js` Ablauf Werkstatt, Steuerung, Ausbauplan (PLAN) · `fabrik.js` Fließband · `klang.js` · `seite.html` · `symbol.js` + `symbol.py` App-Symbol · `extract.py` erzeugt `src/data.json` aus den KayKit-Modellen · `ton/machen.py` erzeugt `ton/klang.mp3` und `src/klangzeiten.json` · `bauen.py` baut `app/index.html` (GitHub) und `out/index.html` (Claude-Artefakt) · `test.py` + `t1.py` spielen automatisch durch.
+**Dateien:** `src/lib.js` Bausteine · `figuren.js` · `dinge.js` Gegenstände und Maschinen · `spiel.js` Ablauf Werkstatt, Steuerung, Ausbauplan (PLAN) · `fabrik.js` Fließband · `laden.js` Laden · `park.js` Bikepark · `klang.js` · `seite.html` · `symbol.js` + `symbol.py` App-Symbol · `extract.py` erzeugt `src/data.json` aus den KayKit-Modellen · `ton/machen.py` erzeugt `ton/klang.mp3` und `src/klangzeiten.json` · `bauen.py` baut `app/index.html` (GitHub) und `out/index.html` (Claude-Artefakt) · `test.py` + `t1.py` spielen automatisch durch.
 
 **Neu bauen (im Ordner `quelle`):**
 1. `npm i three@0.188.0 esbuild @fontsource/baloo-2` und `mkdir -p out`
@@ -23,6 +25,6 @@
 
 Speicher im Browser: Schlüssel `fatbike-werkstatt-1`. Artefakt und GitHub-Fassung haben getrennte Spielstände.
 
-**Geprüft:** automatischer Durchlauf aller 21 Ausbauten (ca. 22 Minuten Spielzeit, danach Büro-Stufen und Aufträge), Spielstände der älteren Fassungen laden weiter, Musik/Menü, Neustart, Offline-Betrieb. Fassung 1 lief auf einem Android-Handy flüssig. NICHT geprüft: Bildrate der Fabrik auf einem echten Handy.
+**Geprüft:** automatischer Durchlauf aller 32 Ausbauten (ca. 37 Minuten Spielzeit), Bikepark, Outfits, Spielstände der Fassungen 1 und 3 laden weiter, Musik/Menü, Neustart, Offline-Betrieb. Fassung 3 lief laut Rückmeldung gut auf einem Android-Handy. NICHT geprüft: Bildrate der Fassung 4 auf einem echten Handy.
 
 **Offen:** Rückmeldung vom Handy zu Fabrik, Farben und Tönen.

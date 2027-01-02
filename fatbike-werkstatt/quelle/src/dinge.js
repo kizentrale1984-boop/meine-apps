@@ -23,11 +23,20 @@ const WARE={
  zellen:[k=>{k.box(.56,.09,.4,'#1fa36a',0,0,0,.03);for(let i=0;i<4;i++)for(let j=0;j<3;j++){const x=(i-1.5)*.125,z=(j-1)*.12;k.cyl(.052,.052,.21,(i+j)%2?'#2ee6a0':'#ffe14a',x,.17,z,0,0,10);k.cyl(.03,.03,.02,'#eef1f6',x,.285,z,0,0,8);}},.29],
  elektro:[k=>{k.box(.5,.13,.36,'#2b6fff',0,0,0,.04);k.box(.34,.05,.24,'#1f2430',0,.125,0,.02);k.box(.28,.012,.18,'#5fe0ff',0,.172,0,.005);},.2],
  bremse:[k=>{k.cyl(.23,.23,.035,'#dfe5ee',0,.05,0);for(let i=0;i<8;i++){const a=i*Math.PI/4;k.cyl(.03,.03,.04,'#6b7488',Math.cos(a)*.16,.052,Math.sin(a)*.16,0,0,8);}k.cyl(.07,.07,.07,'#3a3f4d',0,.06,0);k.box(.16,.12,.14,'#ff3326',.2,.0,0,.03);},.14],
+ flasche:[k=>{k.box(.46,.07,.3,'#ffffff',0,0,0,.02);for(let i=0;i<3;i++)for(const z of[-.075,.075]){const x=(i-1)*.145,f=['#2b9bff','#ff4f9a','#ffc21f'][i];k.cyl(.062,.062,.17,f,x,.145,z,0,0,10);k.cyl(.035,.05,.05,'#3a3f4d',x,.25,z,0,0,8);}},.27],
+ helm:[k=>{const g=new THREE.SphereGeometry(.24,18,9,0,Math.PI*2,0,Math.PI/2);g.scale(.92,.86,1.15);k.add(g,'#ff4b2e',0,.03,0);k.cyl(.222,.222,.04,'#3a3f4d',0,.03,0);for(const x of[-.085,0,.085])k.box(.03,.03,.34,'#ffffff',x,.205-Math.abs(x)*.25,-.01,.012);},.2],
+ schloss:[k=>{const g=new THREE.TorusGeometry(.13,.034,8,16,Math.PI);k.add(g,'#9a5cf5',-.05,.045,0,0,-Math.PI/2,0);k.rod([-.18,.045,0],[-.18,.045,.14],.034,'#9a5cf5');k.rod([.08,.045,0],[.08,.045,.14],.034,'#9a5cf5');k.box(.38,.1,.1,'#3a3f4d',-.05,0,.18,.03);k.box(.06,.03,.04,'#ffc21f',-.05,.095,.18,.01);},.12],
+ tasche:[k=>{k.box(.4,.27,.22,'#1fc98a',0,0,0,.06);k.box(.42,.12,.24,'#14a06c',0,.16,0,.05);k.box(.07,.1,.02,'#ffc21f',0,.12,.125,.01);k.rod([-.1,.29,0],[.1,.29,0],.02,'#14a06c');},.31],
  sattel:[k=>{k.add(ca('sitz',()=>net(sitz,[-.92,.78,-.24],[.08,1.16,.24],.042)),'#a0602f',.3,-.7,0,0,0,0,.8);k.box(.3,.04,.1,'#3a3f4d',-.05,0,0,.015);},.17]};
-const wareGeo=t=>ca('w'+t,()=>{const k=new Kit();WARE[t][0](k);return k.geo();});
+export const wareGeo=t=>ca('w'+t,()=>{const k=new Kit();WARE[t][0](k);return k.geo();});
 export const ware=t=>mk(wareGeo(t));export const wareH=t=>WARE[t][1];
 export function palette(t,c){const k=new Kit();for(const z of[-.5,0,.5])k.box(1.5,.07,.3,'#d99a55',0,.1,z,.02);for(const x of[-.6,0,.6])k.box(.14,.11,1.24,'#b87b3c',x,0,0,.02);k.box(1.42,.05,1.16,c,0,.17,0,.02);
   const h=wareH(t),n=Math.min(4,Math.max(2,Math.floor(.95/h)));const lang=t==='lenker'||t==='rohr';for(const x of[-.34,.34])for(const z of lang?[-.3,.3]:[-.29,.29])for(let i=0;i<n-(x>0&&z>0?1:0);i++)k.add(wareGeo(t),null,x,.22+i*h,z,lang&&t==='lenker'?0:0,0,0,lang?.68:.92);return k.mesh();}
+// --- Laden
+export function gondel(c){const k=new Kit();k.box(3.0,.46,1.0,'#ffffff',0,0,0,.06);k.box(3.04,.1,1.04,c,0,0,0,.03);k.box(3.0,.9,.48,'#ffffff',0,0,-.24,.05);k.box(2.9,.03,.42,'#ffe9d2',0,.465,.25,.01);k.box(2.9,.03,.4,'#ffe9d2',0,.9,-.22,.01);k.box(3.1,1.24,.1,c,0,0,-.52,.05);k.box(3.16,.1,.14,'#ffffff',0,1.22,-.52,.04);return k.mesh();}
+export function podest(c){const k=new Kit();k.cyl(1.25,1.32,.2,'#ffffff',0,.1,0,0,0,20);k.cyl(1.1,1.1,.04,c,0,.21,0,0,0,20);k.cyl(.86,.86,.045,'#ffffff',0,.215,0,0,0,20);for(let i=0;i<8;i++){const a=i*Math.PI/4;k.sph(.06,'#fff3b8',Math.cos(a)*1.26,.18,Math.sin(a)*1.26);}return k.mesh();}
+export function kassentresen(){const k=new Kit();k.box(2.6,.9,.8,'#ffc21f',0,.05,0,.14);k.box(2.64,.12,.84,'#3a3f58',0,0,0,.04);k.box(2.78,.12,.96,'#ffffff',0,.92,0,.05);k.box(1.15,.03,.55,'#3a3f4d',.45,1.03,.05,.01);
+  k.box(.5,.26,.4,'#ff4b2e',-.75,1.04,-.05,.05);k.box(.42,.3,.05,'#1f2430',-.75,1.28,.08,.02,0,.35);k.box(.34,.22,.02,'#7dffd0',-.75,1.33,.1,.01,0,.35);k.cyl(.09,.11,.05,'#3a3f4d',1.15,1.06,-.25);k.sph(.08,'#ffc21f',1.15,1.09,-.25,.85);for(let i=-2;i<=2;i++)k.box(.36,.56,.05,'#ffd45a',i*.48,.24,.4,.05);return k.mesh();}
 // --- Fabrik
 export function roboter(c){const g=new THREE.Group(),b=new Kit();b.cyl(.3,.36,.2,'#3a3f4d',0,.1,0);b.cyl(.23,.27,.3,c,0,.35,0);g.add(b.mesh());
   const dreh=new THREE.Group();dreh.position.y=.5;g.add(dreh);const k1=new Kit();k1.sph(.2,'#3a3f4d',0,.05,0);k1.rod([0,.1,0],[0,.95,0],.135,c);k1.sph(.17,'#3a3f4d',0,1.0,0);const a1=new THREE.Group();a1.position.y=.05;a1.add(k1.mesh());dreh.add(a1);

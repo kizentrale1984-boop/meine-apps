@@ -39,13 +39,12 @@ export function fabrik(C){
     k.box(1.3,.1,2.0,'#59627a',10.6,.18,6.9,.03,0,.17);
     // Insel
     k.box(10.4,.06,3.7,'#5f739c',16.6,0,-.45,.03);
-    k.box(1.7,.9,.7,'#7c3cf2',8.2,0,7.35,.1);k.box(1.8,.1,.8,'#ffffff',8.2,.9,7.35,.04);
     const m=k.mesh();g.add(m);
     bandT=leinwand(128,64,(x)=>{x.fillStyle='#59627a';x.fillRect(0,0,128,64);x.strokeStyle='#6f7994';x.lineWidth=9;for(const a of[0,64]){x.beginPath();x.moveTo(a+14,4);x.lineTo(a+36,32);x.lineTo(a+14,60);x.stroke();}});bandT.wrapS=bandT.wrapT=THREE.RepeatWrapping;
     const bm=new THREE.MeshStandardMaterial({map:bandT,roughness:.7});
     [[16.5,-6.2,13.8,0],[24,-.4,10.4,-Math.PI/2],[16.7,5.4,13.4,Math.PI]].forEach(([x,z,l,r])=>{const q=new THREE.PlaneGeometry(l,1.06).rotateX(-Math.PI/2);const uv=q.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*l/2);const e=new THREE.Mesh(q,bm);e.position.set(x,.415,z);e.rotation.y=r;e.receiveShadow=true;g.add(e);});
     // Waende und Hindernisse
-    kiste(16.5,-6.2,13.9,1.2);kiste(24,-.4,1.2,12.8);kiste(17,5.4,14.2,1.2);kiste(16.6,-.45,10.2,3.5);kiste(8.2,7.35,1.8,.9);
+    kiste(16.5,-6.2,13.9,1.2);kiste(24,-.4,1.2,12.8);kiste(17,5.4,14.2,1.2);kiste(16.6,-.45,10.2,3.5);
     ao(16.5,-6.2,13.8,1.3);ao(24,-.4,1.3,12);ao(17,5.4,14,1.3);
     const tr=D.transporter();tr.position.set(13.5,-.13,12.6);g.add(tr);fb.tr=tr;
     fb.kasse=new Kasse(8.9,4.3,20);
@@ -72,7 +71,7 @@ export function fabrik(C){
   // Kaeufer warten draussen
   const wo=i=>[9.4-i*1.5,9.35];
   function neuerKaeufer(i){const k=new Kunde({kauf:true});k.f.position.set(i*-2+2,0,10.2);k.rad.visible=false;k.art='warten';fb.kaeufer.push(k);k.da=false;k.gehe([[wo(i)[0]-1,10.1],wo(i)],()=>{k.da=true;});k.blick=.5;k.kp=i;}
-  function verkaufen(w){const wert=Math.round(ST[w.stufe-1].wert*C.fak('fab')/20)*20,q=V(10.6,1,6.4);fb.verkauft++;G.fab=(G.fab||0)+1;const n=Math.round(wert/20);C.zahle(fb.kasse,q,n,.25);
+  function verkaufen(w){if(w.stufe===8&&C.abzweig(w)){fb.verkauft++;G.fab++;return;}const wert=Math.round(ST[w.stufe-1].wert*C.fak('fab')/20)*20,q=V(10.6,1,6.4);fb.verkauft++;G.fab=(G.fab||0)+1;const n=Math.round(wert/20);C.zahle(fb.kasse,q,n,.25);
     if(C.nah(10,5,12)){klang.spiel('kasse');konfetti(10.6,1.4,5.8,w.stufe===8?40:14);}
     const k=w.stufe===8?fb.kaeufer.find(k=>k.da):null;
     if(k){fb.kaeufer.splice(fb.kaeufer.indexOf(k),1);fb.weg.push(k);scene.remove(w.m);k.rad.setzeFarbe(w.f);k.rad.visible=true;k.f.position.set(10.6,.5,6.2);k.f.rotation.y=0;k.art='fahren';k.f.play('Sit_Chair_Idle',.05);k.f.pose='fahren';k.f.pw=1;k.v=1.2;k.blick=null;k.gehe([[10.6,8.4],[11.6,10.0],[14,10.3],[38,10.4]],()=>{fb.weg.splice(fb.weg.indexOf(k),1);k.weg_();});
